@@ -62,6 +62,9 @@ builder.Services.AddScoped<IBillHeaderService, BillHeaderService>();
 builder.Services.AddScoped<IPOHeaderRepository, POHeaderRepository>();
 builder.Services.AddScoped<IPOHeaderService, POHeaderService>();
 
+builder.Services.AddScoped<IJournalEntryRepository, JournalEntryRepository>();
+builder.Services.AddScoped<IJournalEntryService, JournalEntryService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
