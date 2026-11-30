@@ -13,6 +13,9 @@
         public DbSet<TaxTreatment> TaxTreatments { get; set; }
         public DbSet<TaxRegime> TaxRegime { get; set; }
         public DbSet<GlAccount> GlAccounts { get; set; }
+        public DbSet<JournalEntry> JournalEntries { get; set; }
+        public DbSet<JournalEntryLine> JournalEntryLines { get; set; }
+        public DbSet<JournalVoucherAudit> JournalVoucherAudits { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -99,6 +102,98 @@
                       .WithMany(e => e.ChildAccounts)
                       .HasForeignKey(e => e.ParentAccountId)
                       .OnDelete(DeleteBehavior.Restrict); // prevent cascade delete
+            });
+
+            modelBuilder.Entity<JournalEntryLine>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+
+                entity.ToTable("JournalEntryLine", table =>
+                {
+                    table.HasCheckConstraint(
+                        "CK_JournalEntryLine_OneSidedAmount",
+                        "([debit] >= 0 AND [credit] >= 0) AND " +
+                        "(([debit] > 0 AND [credit] = 0) OR ([credit] > 0 AND [debit] = 0))");
+                });
+
+                entity.Property(e => e.Debit)
+                      .HasColumnType("decimal(18, 2)");
+
+                entity.Property(e => e.Credit)
+                      .HasColumnType("decimal(18, 2)");
+
+                entity.HasOne(e => e.JournalEntry)
+                      .WithMany(e => e.Lines)
+                      .HasForeignKey(e => e.JournalEntryId)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(e => e.Account)
+                      .WithMany()
+                      .HasForeignKey(e => e.AccountId)
+                      .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<JournalEntry>(entity =>
+            {
+                entity.Property(e => e.CreatedAt)
+                      .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                entity.Property(e => e.EntryNumber)
+                      .HasMaxLength(15);
+
+                entity.HasIndex(e => e.EntryNumber)
+                      .IsUnique();
+
+                entity.Property(e => e.Status)
+                      .HasConversion(
+                          status => status.ToString().ToUpperInvariant(),
+                          status => Enum.Parse<JournalVoucherStatus>(status, true))
+                      .HasMaxLength(20)
+                      .HasDefaultValue(JournalVoucherStatus.Draft)
+                      .HasSentinel((JournalVoucherStatus)0);
+
+                entity.Property(e => e.UpdatedAt)
+                      .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                entity.Property(e => e.RowVersion)
+                      .IsRowVersion();
+
+                entity.HasIndex(e => e.ReversalJournalVoucherId)
+                      .IsUnique()
+                      .HasFilter("[reversal_journal_voucher_id] IS NOT NULL");
+
+                entity.HasIndex(e => e.ReversedJournalVoucherId)
+                      .IsUnique()
+                      .HasFilter("[reversed_journal_voucher_id] IS NOT NULL");
+
+                entity.HasOne(e => e.ReversalJournalVoucher)
+                      .WithMany()
+                      .HasForeignKey(e => e.ReversalJournalVoucherId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.ReversedJournalVoucher)
+                      .WithMany()
+                      .HasForeignKey(e => e.ReversedJournalVoucherId)
+                      .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<JournalVoucherAudit>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+
+                entity.Property(e => e.Action)
+                      .HasConversion(
+                          action => action.ToString().ToUpperInvariant(),
+                          action => Enum.Parse<JournalVoucherAuditAction>(action, true))
+                      .HasMaxLength(32);
+
+                entity.Property(e => e.OccurredAtUtc)
+                      .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                entity.HasOne(e => e.JournalEntry)
+                      .WithMany(e => e.AuditTrail)
+                      .HasForeignKey(e => e.JournalEntryId)
+                      .OnDelete(DeleteBehavior.Cascade);
             });
         }
     }

@@ -43,6 +43,7 @@ public class JournalEntry
     public DateTime Date { get; set; }
 
     [Required]
+    [MaxLength(200)]
     [Column("description")]
     public string Description { get; set; } = string.Empty;
 
