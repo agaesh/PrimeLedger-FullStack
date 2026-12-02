@@ -1,19 +1,35 @@
 import './Sidebar.css';
 import { Link } from 'react-router-dom';
-import { LogOut, ChevronDown, ChevronRight } from 'lucide-react';
+import { LogOut, ChevronDown, ChevronRight, X } from 'lucide-react';
 import { useState } from 'react'; 
 import sidebarItems from './SidebarItems';
 import SidebarLogo from './PrimeLedger.png'
-function Sidebar() {
+
+function Sidebar({ isOpen, onClose }) {
     // Track which parent is open
     const [activeItem, setActiveItem] = useState(null);
 
     return (
-        <div className="sidebar">
+        <aside
+            id="primary-sidebar"
+            className={`sidebar${isOpen ? '' : ' sidebar-closed'}`}
+            aria-label="Primary navigation"
+            aria-hidden={!isOpen}
+            inert={!isOpen}
+        >
             {/* Logo Area */}
             <div className="sidebar-logo">
-
                 <img src={SidebarLogo} alt="Sidebar Logo" />
+                <button
+                    type="button"
+                    className="sidebar-close-button"
+                    aria-label="Close sidebar"
+                    aria-controls="primary-sidebar"
+                    aria-expanded="true"
+                    onClick={onClose}
+                >
+                    <X size={23} strokeWidth={2.2} />
+                </button>
             </div>
 
             {/* Navigation */}
@@ -68,24 +84,16 @@ function Sidebar() {
                         </div>
                     );
                 })}
-            </nav>
 
-            {/* User Profile Bottom */}
-            <div className="sidebar-footer">
-                <div className="sidebar-profile">
-                    <img
-                        src="https://ui-avatars.com/api/?name=Alex+Doe&background=f3f4f6&color=111827"
-                        alt="User"
-                        className="sidebar-profile-image"
-                    />
-                    <div className="sidebar-profile-info">
-                        <p className="sidebar-profile-name">Alex Doe</p>
-                        <p className="sidebar-profile-role">Finance Admin</p>
-                    </div>
-                    <LogOut size={30} strokeWidth={2} className="sidebar-profile-arrow" />
-                </div>
-            </div>
-        </div>
+                <button
+                    type="button"
+                    className="sidebar-nav-item sidebar-logout-button"
+                >
+                    <LogOut size={20} strokeWidth={2.2} />
+                    <span>Log out</span>
+                </button>
+            </nav>
+        </aside>
     );
 }
 
