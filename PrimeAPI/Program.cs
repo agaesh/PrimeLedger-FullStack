@@ -48,6 +48,11 @@ builder.Services.AddScoped<IGLAccountRepository, GLAccountRepository>();
 builder.Services.AddScoped<ITaxRegimeRepository, TaxRegimeRepository>();
 builder.Services.AddScoped<ITaxRegimeService, TaxRegimeService>();
 
+builder.Services.AddScoped<IDebtorRepository, DebtorRepository>();
+builder.Services.AddScoped<IDebtorService, DebtorService>();
+builder.Services.AddScoped<ICreditorRepository, CreditorRepository>();
+builder.Services.AddScoped<ICreditorService, CreditorService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
