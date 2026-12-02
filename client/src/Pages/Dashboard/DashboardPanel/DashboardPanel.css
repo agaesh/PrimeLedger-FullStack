@@ -1,0 +1,22 @@
+.dashboard-panel {
+    min-width: 0;
+    padding: 26px;
+    background: #ffffff;
+    border: 1px solid #e9edf4;
+    border-radius: 15px;
+    box-shadow: 0 4px 14px rgba(30, 41, 59, 0.035);
+}
+
+.dashboard-panel h3 {
+    margin: 0 0 24px;
+    color: #172033;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+}
+
+@media (max-width: 600px) {
+    .dashboard-panel {
+        padding: 20px;
+    }
+}

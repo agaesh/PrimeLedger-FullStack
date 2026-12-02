@@ -1,0 +1,138 @@
+.dashboard-content {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.balance-card {
+    --balance-accent: #38bdf8;
+    min-width: 0;
+    padding: 24px;
+    background: #ffffff;
+    border: 1px solid #e8edf4;
+    border-top: 3px solid var(--balance-accent);
+    border-radius: 14px;
+    box-shadow: 0 2px 7px rgba(15, 23, 42, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.balance-card--payable {
+    --balance-accent: #f59e0b;
+}
+
+.balance-card:hover {
+    transform: translateY(-1px);
+    border-color: #d7e0eb;
+    border-top-color: var(--balance-accent);
+    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.065);
+}
+
+.balance-card-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.balance-card-icon {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    color: var(--balance-accent);
+}
+
+.balance-card-heading {
+    min-width: 0;
+}
+
+.balance-card-heading h4 {
+    margin: 0;
+    color: #172033;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.balance-card-heading p {
+    margin: 5px 0 0;
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.balance-card-total {
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+    margin: 20px 0 18px;
+}
+
+.balance-card-total span {
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.balance-card-total h2 {
+    margin: 0;
+    color: #172033;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    white-space: nowrap;
+}
+
+.balance-card-breakdown {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding-top: 12px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.balance-detail {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+    padding: 6px 0;
+}
+
+.balance-detail + .balance-detail {
+    margin-top: 5px;
+    padding-top: 11px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.balance-detail span {
+    color: #475569;
+    font-size: 12px;
+}
+
+.balance-detail strong {
+    flex: 0 0 auto;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.balance-detail--overdue strong {
+    color: #e11d48;
+}
+
+@media (max-width: 900px) {
+    .dashboard-content {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .balance-card {
+        padding: 20px;
+    }
+
+    .balance-card-total {
+        margin: 18px 0 16px;
+    }
+}
