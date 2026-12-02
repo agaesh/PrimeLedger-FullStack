@@ -1,0 +1,52 @@
+.quick-button-group {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 30px;
+}
+
+.button {
+    position: relative;
+    padding: 12px 20px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 650;
+    letter-spacing: 0.1px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+    box-shadow: 0 7px 16px rgba(23, 32, 51, 0.15);
+}
+
+.button:active {
+    transform: scale(0.98);
+}
+
+.button.blue {
+    background: linear-gradient(135deg, #315bea, #5478f5);
+}
+
+.button.green {
+    background: linear-gradient(135deg, #087e73, #16a394);
+}
+
+.button.purple {
+    background: linear-gradient(135deg, #7542d6, #9669ed);
+}
+
+@media (max-width: 600px) {
+    .quick-button-group {
+        justify-content: flex-start;
+    }
+
+    .button {
+        flex: 1 1 auto;
+    }
+}
