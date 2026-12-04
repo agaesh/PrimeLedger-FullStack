@@ -22,6 +22,166 @@ namespace PrimeAPI.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("JournalEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("date");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("EntryNumber")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("nvarchar(15)")
+                        .HasColumnName("entry_number");
+
+                    b.Property<DateTime?>("PostedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("posted_at");
+
+                    b.Property<int?>("ReversalJournalVoucherId")
+                        .HasColumnType("int")
+                        .HasColumnName("reversal_journal_voucher_id");
+
+                    b.Property<int?>("ReversedJournalVoucherId")
+                        .HasColumnType("int")
+                        .HasColumnName("reversed_journal_voucher_id");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion")
+                        .HasColumnName("row_version");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("DRAFT")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EntryNumber")
+                        .IsUnique();
+
+                    b.HasIndex("ReversalJournalVoucherId")
+                        .IsUnique()
+                        .HasFilter("[reversal_journal_voucher_id] IS NOT NULL");
+
+                    b.HasIndex("ReversedJournalVoucherId")
+                        .IsUnique()
+                        .HasFilter("[reversed_journal_voucher_id] IS NOT NULL");
+
+                    b.ToTable("JournalEntries");
+                });
+
+            modelBuilder.Entity("JournalEntryLine", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AccountId")
+                        .HasColumnType("int")
+                        .HasColumnName("account_id");
+
+                    b.Property<decimal>("Credit")
+                        .HasColumnType("decimal(18, 2)")
+                        .HasColumnName("credit");
+
+                    b.Property<decimal>("Debit")
+                        .HasColumnType("decimal(18, 2)")
+                        .HasColumnName("debit");
+
+                    b.Property<int>("JournalEntryId")
+                        .HasColumnType("int")
+                        .HasColumnName("journal_entry_id");
+
+                    b.Property<int?>("ReferenceId")
+                        .HasColumnType("int")
+                        .HasColumnName("reference_id");
+
+                    b.Property<string>("ReferenceType")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("reference_type");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId");
+
+                    b.HasIndex("JournalEntryId");
+
+                    b.ToTable("JournalEntryLine", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_JournalEntryLine_OneSidedAmount", "([debit] >= 0 AND [credit] >= 0) AND (([debit] > 0 AND [credit] = 0) OR ([credit] > 0 AND [debit] = 0))");
+                        });
+                });
+
+            modelBuilder.Entity("JournalVoucherAudit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("ActorId")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Details")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("JournalEntryId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JournalEntryId");
+
+                    b.ToTable("JournalVoucherAudits");
+                });
+
             modelBuilder.Entity("PrimeAPI.Domain.GlAccount", b =>
                 {
                     b.Property<int>("Id")
@@ -239,6 +399,53 @@ namespace PrimeAPI.Migrations
                         });
                 });
 
+            modelBuilder.Entity("JournalEntry", b =>
+                {
+                    b.HasOne("JournalEntry", "ReversalJournalVoucher")
+                        .WithMany()
+                        .HasForeignKey("ReversalJournalVoucherId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("JournalEntry", "ReversedJournalVoucher")
+                        .WithMany()
+                        .HasForeignKey("ReversedJournalVoucherId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("ReversalJournalVoucher");
+
+                    b.Navigation("ReversedJournalVoucher");
+                });
+
+            modelBuilder.Entity("JournalEntryLine", b =>
+                {
+                    b.HasOne("PrimeAPI.Domain.GlAccount", "Account")
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("JournalEntry", "JournalEntry")
+                        .WithMany("Lines")
+                        .HasForeignKey("JournalEntryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Account");
+
+                    b.Navigation("JournalEntry");
+                });
+
+            modelBuilder.Entity("JournalVoucherAudit", b =>
+                {
+                    b.HasOne("JournalEntry", "JournalEntry")
+                        .WithMany("AuditTrail")
+                        .HasForeignKey("JournalEntryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("JournalEntry");
+                });
+
             modelBuilder.Entity("PrimeAPI.Domain.GlAccount", b =>
                 {
                     b.HasOne("PrimeAPI.Domain.GlAccount", "ParentAccount")
@@ -276,6 +483,13 @@ namespace PrimeAPI.Migrations
                     b.Navigation("PurchaseGL");
 
                     b.Navigation("SalesGL");
+                });
+
+            modelBuilder.Entity("JournalEntry", b =>
+                {
+                    b.Navigation("AuditTrail");
+
+                    b.Navigation("Lines");
                 });
 
             modelBuilder.Entity("PrimeAPI.Domain.GlAccount", b =>
