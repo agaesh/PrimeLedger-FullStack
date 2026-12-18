@@ -53,8 +53,14 @@ builder.Services.AddScoped<IDebtorService, DebtorService>();
 builder.Services.AddScoped<ICreditorRepository, CreditorRepository>();
 builder.Services.AddScoped<ICreditorService, CreditorService>();
 builder.Services.AddScoped<IBillDetailRepository, BillDetailRepository>();
-builder.Services.AddScoped<IBillDetailService, BillDetailService>();
+builder.Services.AddScoped<BillDetailService>();
+builder.Services.AddScoped<IBillDetailService>(serviceProvider => serviceProvider.GetRequiredService<BillDetailService>());
+builder.Services.AddScoped<IBillDetailFactory>(serviceProvider => serviceProvider.GetRequiredService<BillDetailService>());
 builder.Services.AddScoped<IUomRepository, UomRepository>();
+builder.Services.AddScoped<IBillHeaderRepository, BillHeaderRepository>();
+builder.Services.AddScoped<IBillHeaderService, BillHeaderService>();
+builder.Services.AddScoped<IPOHeaderRepository, POHeaderRepository>();
+builder.Services.AddScoped<IPOHeaderService, POHeaderService>();
 
 var app = builder.Build();
 

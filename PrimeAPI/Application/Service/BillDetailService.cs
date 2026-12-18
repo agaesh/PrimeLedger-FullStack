@@ -1,12 +1,15 @@
 using PrimeAPI.Application.Interface;
 using PrimeAPI.Domain;
 using PrimeLedger.Shared.DTO.BillDetails;
+using PrimeLedger.Shared.DTO.BillHeaders;
+using PrimeLedger.Shared.Enums;
 
 namespace PrimeAPI.Application.Service
 {
-    public class BillDetailService : IBillDetailService
+    public class BillDetailService : IBillDetailService, IBillDetailFactory
     {
         private readonly IBillDetailRepository _repository;
+        private readonly IBillHeaderRepository _billHeaderRepository;
         private readonly IProductMetadataRepository _productRepository;
         private readonly ITaxTreatmentRepository _taxRepository;
         private readonly IGLAccountRepository _accountRepository;
@@ -14,12 +17,14 @@ namespace PrimeAPI.Application.Service
 
         public BillDetailService(
             IBillDetailRepository repository,
+            IBillHeaderRepository billHeaderRepository,
             IProductMetadataRepository productRepository,
             ITaxTreatmentRepository taxRepository,
             IGLAccountRepository accountRepository,
             IUomRepository uomRepository)
         {
             _repository = repository;
+            _billHeaderRepository = billHeaderRepository;
             _productRepository = productRepository;
             _taxRepository = taxRepository;
             _accountRepository = accountRepository;
@@ -41,24 +46,36 @@ namespace PrimeAPI.Application.Service
 
         public async Task<int> AddAsync(CreateBillDetailDto dto)
         {
-            Validate(dto.DocId, dto.DocType, dto.RefType, dto.RefId, dto.Quantity, dto.Amount, dto.DiscountRate, dto.Description, dto.Remarks);
+            Validate(dto.DocId, dto.DocType, dto.RefType, dto.RefId, dto.RefDetailId, dto.Quantity, dto.Amount, dto.DiscountRate, dto.Description, dto.Remarks);
+            var header = await GetAndValidateHeaderAsync(dto.DocId, dto.DocumentType);
+            var detail = await BuildForHeaderAsync(ToHeaderDetailDto(dto), header);
+            detail.DocType = NormalizeOptionalText(dto.DocType, 50);
+            header.BillDetails.Add(detail);
+            BillFinancialCalculator.RecalculateHeader(header);
+            header.UpdatedAt = DateTime.UtcNow;
+            return (await _repository.AddAsync(detail)).Id;
+        }
+
+        public async Task<BillDetail> BuildForHeaderAsync(CreateBillHeaderDetailDto dto, BillHeader header)
+        {
+            Validate(1, null, dto.RefType, dto.RefId, dto.RefDetailId, dto.Quantity, dto.Amount, dto.DiscountRate, dto.Description, dto.Remarks);
             await ValidateReferencesAsync(dto.ProductId, dto.ProductUomId, dto.UomId, dto.TaxId, dto.AccountId);
+            await ValidateSourceReferenceAsync(header.DocumentType, dto.RefId, dto.RefType, dto.RefDetailId);
 
             var productUom = await _uomRepository.GetProductUomAsync(dto.ProductUomId);
-            if (productUom == null) throw new InvalidOperationException("The selected product UOM does not exist.");
-            if (!productUom.IsActive) throw new InvalidOperationException("The selected product UOM is inactive.");
+            if (productUom == null || !productUom.IsActive)
+                throw new InvalidOperationException("The selected product UOM is missing or inactive.");
 
             var taxRate = dto.TaxId.HasValue
                 ? (await _taxRepository.GetByIdAsync(dto.TaxId.Value))!.TaxRate
                 : 0m;
-
             var detail = new BillDetail
             {
-                DocId = dto.DocId,
-                DocType = NormalizeOptionalText(dto.DocType, 50),
-                DocumentType = dto.DocumentType,
-                RefType = NormalizeOptionalText(dto.RefType, 50),
+                DocId = header.Id,
+                DocumentType = header.DocumentType,
                 RefId = dto.RefId,
+                RefType = dto.RefType,
+                RefDetailId = dto.RefDetailId,
                 ProductId = dto.ProductId,
                 ProductUomId = dto.ProductUomId,
                 UomId = dto.UomId,
@@ -71,20 +88,23 @@ namespace PrimeAPI.Application.Service
                 Amount = RoundMoney(dto.Amount),
                 DiscountRate = RoundQuantity(dto.DiscountRate, 4),
                 TaxRate = RoundQuantity(taxRate, 4),
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = DateTime.UtcNow,
+                BillHeader = header
             };
-            ApplyCalculations(detail);
-            return (await _repository.AddAsync(detail)).Id;
+            BillFinancialCalculator.RecalculateLine(detail, header.LineAmountTypes);
+            return detail;
         }
 
         public async Task UpdateAsync(UpdateBillDetailDto dto)
         {
             var existing = await _repository.GetByIdAsync(dto.Id);
             if (existing == null) throw new KeyNotFoundException($"Bill detail {dto.Id} was not found.");
-            Validate(dto.DocId, dto.DocType, dto.RefType, dto.RefId, dto.Quantity, dto.Amount, dto.DiscountRate, dto.Description, dto.Remarks);
+            Validate(dto.DocId, dto.DocType, dto.RefType, dto.RefId, dto.RefDetailId, dto.Quantity, dto.Amount, dto.DiscountRate, dto.Description, dto.Remarks);
+            if (existing.DocId != dto.DocId || existing.DocumentType != dto.DocumentType)
+                throw new InvalidOperationException("A bill detail cannot be moved to another document.");
             await ValidateReferencesAsync(dto.ProductId, dto.ProductUomId, dto.UomId, dto.TaxId, dto.AccountId);
-
-            var uomQuantity = existing.UomQuantity;
+            var header = await GetAndValidateHeaderAsync(existing.DocId, existing.DocumentType);
+            await ValidateSourceReferenceAsync(header.DocumentType, dto.RefId, dto.RefType, dto.RefDetailId);
             var configChanged = existing.ProductId != dto.ProductId ||
                                 existing.ProductUomId != dto.ProductUomId ||
                                 existing.UomId != dto.UomId;
@@ -94,7 +114,7 @@ namespace PrimeAPI.Application.Service
                 var productUom = await _uomRepository.GetProductUomAsync(dto.ProductUomId);
                 if (productUom == null || !productUom.IsActive)
                     throw new InvalidOperationException("The selected product UOM is missing or inactive.");
-                uomQuantity = RoundQuantity(productUom.ConversionFactor, 6);
+                existing.UomQuantity = RoundQuantity(productUom.ConversionFactor, 6);
             }
 
             var taxRate = dto.TaxId.HasValue
@@ -103,15 +123,14 @@ namespace PrimeAPI.Application.Service
 
             existing.DocId = dto.DocId;
             existing.DocType = NormalizeOptionalText(dto.DocType, 50);
-            existing.DocumentType = dto.DocumentType;
-            existing.RefType = NormalizeOptionalText(dto.RefType, 50);
+            existing.RefType = dto.RefType;
             existing.RefId = dto.RefId;
+            existing.RefDetailId = dto.RefDetailId;
             existing.ProductId = dto.ProductId;
             existing.ProductUomId = dto.ProductUomId;
             existing.UomId = dto.UomId;
             existing.TaxId = dto.TaxId;
             existing.AccountId = dto.AccountId;
-            existing.UomQuantity = uomQuantity;
             existing.Quantity = RoundQuantity(dto.Quantity, 4);
             existing.Amount = RoundMoney(dto.Amount);
             existing.DiscountRate = RoundQuantity(dto.DiscountRate, 4);
@@ -119,7 +138,9 @@ namespace PrimeAPI.Application.Service
             existing.Description = dto.Description?.Trim();
             existing.Remarks = dto.Remarks?.Trim();
             existing.UpdatedAt = DateTime.UtcNow;
-            ApplyCalculations(existing);
+            BillFinancialCalculator.RecalculateLine(existing, header.LineAmountTypes);
+            header.UpdatedAt = DateTime.UtcNow;
+            BillFinancialCalculator.RecalculateHeader(header);
             await _repository.UpdateAsync(existing);
         }
 
@@ -162,7 +183,67 @@ namespace PrimeAPI.Application.Service
             }
         }
 
-        private static void Validate(int docId, string? docType, string? refType, int? refId, decimal quantity, decimal amount, decimal discountRate, string? description, string? remarks)
+        private async Task<BillHeader> GetAndValidateHeaderAsync(int docId, DocumentType documentType)
+        {
+            var header = await _billHeaderRepository.GetByIdAsync(docId);
+            if (header == null) throw new InvalidOperationException($"Bill header {docId} was not found.");
+            if (header.DocumentType != documentType)
+                throw new InvalidOperationException("The bill detail document type does not match its header.");
+            return header;
+        }
+
+        private async Task ValidateSourceReferenceAsync(
+            DocumentType targetDocumentType,
+            int? refId,
+            DocumentType? refType,
+            int? refDetailId)
+        {
+            if (refId.HasValue != refType.HasValue)
+                throw new InvalidOperationException("RefId and RefType must either both be supplied or both be empty.");
+            if (!refId.HasValue)
+            {
+                if (refDetailId.HasValue)
+                    throw new InvalidOperationException("RefDetailId requires RefId and RefType.");
+                return;
+            }
+
+            if (!DocumentConversionRules.IsAllowed(targetDocumentType, refType))
+                throw new InvalidOperationException($"The document conversion from {refType} to {targetDocumentType} is not allowed.");
+
+            var sourceHeader = await _billHeaderRepository.GetByIdAsync(refId.Value);
+            if (sourceHeader == null)
+                throw new InvalidOperationException($"Source bill header {refId.Value} was not found.");
+            if (sourceHeader.DocumentType != refType)
+                throw new InvalidOperationException("RefType does not match the source bill header document type.");
+
+            if (refDetailId.HasValue)
+            {
+                var sourceDetail = await _repository.GetByIdAsync(refDetailId.Value);
+                if (sourceDetail == null)
+                    throw new InvalidOperationException($"Source bill detail {refDetailId.Value} was not found.");
+                if (sourceDetail.DocId != refId.Value || sourceDetail.DocumentType != refType)
+                    throw new InvalidOperationException("RefDetailId does not belong to the referenced source document.");
+            }
+        }
+
+        private static CreateBillHeaderDetailDto ToHeaderDetailDto(CreateBillDetailDto dto) => new()
+        {
+            ProductId = dto.ProductId,
+            ProductUomId = dto.ProductUomId,
+            UomId = dto.UomId,
+            TaxId = dto.TaxId,
+            AccountId = dto.AccountId,
+            RefId = dto.RefId,
+            RefType = dto.RefType,
+            RefDetailId = dto.RefDetailId,
+            Quantity = dto.Quantity,
+            Amount = dto.Amount,
+            DiscountRate = dto.DiscountRate,
+            Description = dto.Description,
+            Remarks = dto.Remarks
+        };
+
+        private static void Validate(int docId, string? docType, DocumentType? refType, int? refId, int? refDetailId, decimal quantity, decimal amount, decimal discountRate, string? description, string? remarks)
         {
             if (docId <= 0) throw new InvalidOperationException("DocId must be greater than zero.");
             if (quantity <= 0) throw new InvalidOperationException("Quantity must be greater than zero.");
@@ -171,22 +252,17 @@ namespace PrimeAPI.Application.Service
             if (description?.Length > 500) throw new InvalidOperationException("Description cannot exceed 500 characters.");
             if (remarks?.Length > 1000) throw new InvalidOperationException("Remarks cannot exceed 1000 characters.");
             if (docType?.Length > 50) throw new InvalidOperationException("DocType cannot exceed 50 characters.");
-            if (refType?.Length > 50) throw new InvalidOperationException("RefType cannot exceed 50 characters.");
             if (refId.HasValue && refId.Value <= 0) throw new InvalidOperationException("RefId must be greater than zero.");
-        }
-
-        private static void ApplyCalculations(BillDetail detail)
-        {
-            var gross = detail.Quantity * detail.Amount;
-            detail.DiscountAmount = RoundMoney(gross * detail.DiscountRate / 100m);
-            detail.Subtotal = RoundMoney(gross - detail.DiscountAmount);
-            detail.TaxAmount = RoundMoney(detail.Subtotal * detail.TaxRate / 100m);
-            detail.SubtotalInclTax = RoundMoney(detail.Subtotal + detail.TaxAmount);
-            detail.BaseQuantity = RoundQuantity(detail.Quantity * detail.UomQuantity, 4);
+            if (refDetailId.HasValue && refDetailId.Value <= 0) throw new InvalidOperationException("RefDetailId must be greater than zero.");
+            if (refType.HasValue && !Enum.IsDefined(refType.Value)) throw new InvalidOperationException("RefType is invalid.");
+            if (refId.HasValue != refType.HasValue)
+                throw new InvalidOperationException("RefId and RefType must either both be supplied or both be empty.");
+            if (refDetailId.HasValue && !refId.HasValue)
+                throw new InvalidOperationException("RefDetailId requires RefId and RefType.");
         }
 
         private static decimal RoundMoney(decimal value) =>
-            decimal.Round(value, 2, MidpointRounding.AwayFromZero);
+            decimal.Round(value, 4, MidpointRounding.AwayFromZero);
 
         private static decimal RoundQuantity(decimal value, int places) =>
             decimal.Round(value, places, MidpointRounding.AwayFromZero);
@@ -200,33 +276,7 @@ namespace PrimeAPI.Application.Service
             return trimmed.Length == 0 ? null : trimmed;
         }
 
-        private static BillDetailDto? ToDto(BillDetail? detail) => detail == null ? null : new BillDetailDto
-        {
-            Id = detail.Id,
-            DocId = detail.DocId,
-            DocType = detail.DocType,
-            DocumentType = detail.DocumentType,
-            RefType = detail.RefType,
-            RefId = detail.RefId,
-            ProductId = detail.ProductId,
-            ProductUomId = detail.ProductUomId,
-            UomId = detail.UomId,
-            TaxId = detail.TaxId,
-            AccountId = detail.AccountId,
-            UomQuantity = detail.UomQuantity,
-            Quantity = detail.Quantity,
-            BaseQuantity = detail.BaseQuantity,
-            Amount = detail.Amount,
-            DiscountRate = detail.DiscountRate,
-            DiscountAmount = detail.DiscountAmount,
-            Subtotal = detail.Subtotal,
-            TaxRate = detail.TaxRate,
-            TaxAmount = detail.TaxAmount,
-            SubtotalInclTax = detail.SubtotalInclTax,
-            Description = detail.Description,
-            Remarks = detail.Remarks,
-            CreatedAt = detail.CreatedAt,
-            UpdatedAt = detail.UpdatedAt
-        };
+        private static BillDetailDto? ToDto(BillDetail? detail) =>
+            detail == null ? null : BillDetailMapper.ToDto(detail);
     }
 }
