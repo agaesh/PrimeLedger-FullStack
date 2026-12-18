@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace PrimeLedger.Shared.DTO.BillDetails
 {
-    public class CreateBillDetailDto
+    public sealed class CreateBillDetailDto
     {
         [Required]
         public int DocId { get; set; }
@@ -12,8 +12,9 @@ namespace PrimeLedger.Shared.DTO.BillDetails
         [Required]
         public DocumentType DocumentType { get; set; }
         [MaxLength(50)]
-        public string? RefType { get; set; }
+        public DocumentType? RefType { get; set; }
         public int? RefId { get; set; }
+        public int? RefDetailId { get; set; }
         [Required]
         public int ProductId { get; set; }
         [Required]

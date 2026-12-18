@@ -19,10 +19,13 @@ namespace PrimeAPI.Domain
         public DocumentType DocumentType { get; set; }
 
         [Column("ref_type")]
-        public string? RefType { get; set; }
+        public DocumentType? RefType { get; set; }
 
         [Column("ref_id")]
         public int? RefId { get; set; }
+
+        [Column("ref_detail_id")]
+        public int? RefDetailId { get; set; }
 
         [Column("product_id")]
         public int ProductId { get; set; }
@@ -89,5 +92,8 @@ namespace PrimeAPI.Domain
         public Uom? Uom { get; set; }
         public TaxTreatment? Tax { get; set; }
         public GlAccount? Account { get; set; }
+        public BillHeader? BillHeader { get; set; }
+        public BillHeader? SourceBillHeader { get; set; }
+        public BillDetail? SourceDetail { get; set; }
     }
 }

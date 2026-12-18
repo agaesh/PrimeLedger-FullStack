@@ -55,8 +55,8 @@ namespace PrimeAPI.Migrations
                         .HasColumnName("description");
 
                     b.Property<decimal>("DiscountAmount")
-                        .HasPrecision(19, 2)
-                        .HasColumnType("decimal(19,2)")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
                         .HasColumnName("discount_amount");
 
                     b.Property<decimal>("DiscountRate")
@@ -96,6 +96,10 @@ namespace PrimeAPI.Migrations
                         .HasColumnType("decimal(18,4)")
                         .HasColumnName("quantity");
 
+                    b.Property<int?>("RefDetailId")
+                        .HasColumnType("int")
+                        .HasColumnName("ref_detail_id");
+
                     b.Property<int?>("RefId")
                         .HasColumnType("int")
                         .HasColumnName("ref_id");
@@ -111,18 +115,18 @@ namespace PrimeAPI.Migrations
                         .HasColumnName("remarks");
 
                     b.Property<decimal>("Subtotal")
-                        .HasPrecision(19, 2)
-                        .HasColumnType("decimal(19,2)")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
                         .HasColumnName("subtotal");
 
                     b.Property<decimal>("SubtotalInclTax")
-                        .HasPrecision(19, 2)
-                        .HasColumnType("decimal(19,2)")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
                         .HasColumnName("subtotal_incl_tax");
 
                     b.Property<decimal>("TaxAmount")
-                        .HasPrecision(19, 2)
-                        .HasColumnType("decimal(19,2)")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
                         .HasColumnName("tax_amount");
 
                     b.Property<int?>("TaxId")
@@ -149,27 +153,159 @@ namespace PrimeAPI.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasAlternateKey("Id", "DocId", "DocumentType")
+                        .HasName("ak_bill_details_id_doc_id_document_type");
+
                     b.HasIndex("AccountId");
 
-                    b.HasIndex("ProductId");
+                    b.HasIndex("ProductId")
+                        .HasDatabaseName("ix_bill_details_product_id");
 
-                    b.HasIndex("ProductUomId");
+                    b.HasIndex("ProductUomId")
+                        .HasDatabaseName("ix_bill_details_product_uom_id");
 
                     b.HasIndex("TaxId");
 
                     b.HasIndex("UomId");
 
-                    b.HasIndex("DocId", "DocumentType");
+                    b.HasIndex("DocId", "DocumentType")
+                        .HasDatabaseName("ix_bill_details_doc_id_document_type");
+
+                    b.HasIndex("RefId", "RefType")
+                        .HasDatabaseName("ix_bill_details_ref_id_ref_type");
+
+                    b.HasIndex("RefDetailId", "RefId", "RefType")
+                        .HasDatabaseName("ix_bill_details_ref_detail_id_ref_id_ref_type");
 
                     b.ToTable("bill_details", null, t =>
                         {
-                            t.HasCheckConstraint("CK_bill_details_discount_rate", "[discount_rate] >= 0 AND [discount_rate] <= 100");
+                            t.HasCheckConstraint("ck_bill_details_discount_rate", "[discount_rate] >= 0 AND [discount_rate] <= 100");
 
-                            t.HasCheckConstraint("CK_bill_details_quantity", "[quantity] > 0");
+                            t.HasCheckConstraint("ck_bill_details_quantity", "[quantity] > 0");
 
-                            t.HasCheckConstraint("CK_bill_details_tax_rate", "[tax_rate] >= 0 AND [tax_rate] <= 100");
+                            t.HasCheckConstraint("ck_bill_details_ref_detail_requires_document", "[ref_detail_id] IS NULL OR ([ref_id] IS NOT NULL AND [ref_type] IS NOT NULL)");
 
-                            t.HasCheckConstraint("CK_bill_details_uom_quantity", "[uom_quantity] > 0");
+                            t.HasCheckConstraint("ck_bill_details_reference_not_same_type", "[ref_type] IS NULL OR [document_type] <> [ref_type]");
+
+                            t.HasCheckConstraint("ck_bill_details_reference_pair", "([ref_id] IS NULL AND [ref_type] IS NULL) OR ([ref_id] IS NOT NULL AND [ref_type] IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_bill_details_tax_rate", "[tax_rate] >= 0 AND [tax_rate] <= 100");
+
+                            t.HasCheckConstraint("ck_bill_details_uom_quantity", "[uom_quantity] > 0");
+                        });
+                });
+
+            modelBuilder.Entity("PrimeAPI.Domain.BillHeader", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ContactId")
+                        .HasColumnType("int")
+                        .HasColumnName("contact_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)")
+                        .HasColumnName("currency_code");
+
+                    b.Property<DateTime>("DocumentDate")
+                        .HasColumnType("date")
+                        .HasColumnName("document_date");
+
+                    b.Property<string>("DocumentNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("document_number");
+
+                    b.Property<string>("DocumentType")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasColumnName("document_type");
+
+                    b.Property<DateTime?>("DueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("due_date");
+
+                    b.Property<decimal>("ExchangeRate")
+                        .HasPrecision(19, 6)
+                        .HasColumnType("decimal(19,6)")
+                        .HasColumnName("exchange_rate");
+
+                    b.Property<string>("LineAmountTypes")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("line_amount_types");
+
+                    b.Property<string>("ReferenceNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("reference_number");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("remarks");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("status");
+
+                    b.Property<decimal>("SubTotal")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("subtotal");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("total_amount");
+
+                    b.Property<decimal>("TotalDiscount")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("total_discount");
+
+                    b.Property<decimal>("TotalTax")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)")
+                        .HasColumnName("total_tax");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_bill_header");
+
+                    b.HasAlternateKey("Id", "DocumentType")
+                        .HasName("ak_bill_header_id_document_type");
+
+                    b.HasIndex("DocumentNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ux_bill_header_document_number");
+
+                    b.ToTable("bill_header", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_bill_header_contact_id", "[contact_id] > 0");
+
+                            t.HasCheckConstraint("ck_bill_header_due_date", "[due_date] IS NULL OR [due_date] >= [document_date]");
+
+                            t.HasCheckConstraint("ck_bill_header_exchange_rate", "[exchange_rate] > 0");
                         });
                 });
 
@@ -710,6 +846,66 @@ namespace PrimeAPI.Migrations
                         });
                 });
 
+            modelBuilder.Entity("PrimeAPI.Domain.POHeader", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AttentionTo")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("attention_to");
+
+                    b.Property<int>("BillHeaderId")
+                        .HasColumnType("int")
+                        .HasColumnName("bill_header_id");
+
+                    b.Property<string>("DeliveryAddress")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("delivery_address");
+
+                    b.Property<string>("DeliveryInstructions")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("delivery_instructions");
+
+                    b.Property<string>("DocumentType")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasColumnName("document_type");
+
+                    b.Property<DateTime?>("ExpectedArrivalDate")
+                        .HasColumnType("date")
+                        .HasColumnName("expected_arrival_date");
+
+                    b.Property<DateTime?>("ExpectedDeliveryDate")
+                        .HasColumnType("date")
+                        .HasColumnName("expected_delivery_date");
+
+                    b.Property<string>("Telephone")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasColumnName("telephone");
+
+                    b.HasKey("Id")
+                        .HasName("pk_purchase_order_header");
+
+                    b.HasIndex("BillHeaderId", "DocumentType")
+                        .IsUnique()
+                        .HasDatabaseName("ux_purchase_order_header_bill_header_id_document_type");
+
+                    b.ToTable("purchase_order_header", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_purchase_order_header_document_type", "[document_type] = 'PO'");
+                        });
+                });
+
             modelBuilder.Entity("PrimeAPI.Domain.TaxRegime", b =>
                 {
                     b.Property<int>("Id")
@@ -888,11 +1084,39 @@ namespace PrimeAPI.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("PrimeAPI.Domain.BillHeader", "BillHeader")
+                        .WithMany("BillDetails")
+                        .HasForeignKey("DocId", "DocumentType")
+                        .HasPrincipalKey("Id", "DocumentType")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_bill_details_bill_header");
+
+                    b.HasOne("PrimeAPI.Domain.BillHeader", "SourceBillHeader")
+                        .WithMany()
+                        .HasForeignKey("RefId", "RefType")
+                        .HasPrincipalKey("Id", "DocumentType")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_bill_details_source_document");
+
+                    b.HasOne("PrimeAPI.Domain.BillDetail", "SourceDetail")
+                        .WithMany()
+                        .HasForeignKey("RefDetailId", "RefId", "RefType")
+                        .HasPrincipalKey("Id", "DocId", "DocumentType")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_bill_details_source_detail");
+
                     b.Navigation("Account");
+
+                    b.Navigation("BillHeader");
 
                     b.Navigation("Product");
 
                     b.Navigation("ProductUom");
+
+                    b.Navigation("SourceBillHeader");
+
+                    b.Navigation("SourceDetail");
 
                     b.Navigation("Tax");
 
@@ -960,6 +1184,19 @@ namespace PrimeAPI.Migrations
                     b.Navigation("Uom");
                 });
 
+            modelBuilder.Entity("PrimeAPI.Domain.POHeader", b =>
+                {
+                    b.HasOne("PrimeAPI.Domain.BillHeader", "BillHeader")
+                        .WithOne("POHeader")
+                        .HasForeignKey("PrimeAPI.Domain.POHeader", "BillHeaderId", "DocumentType")
+                        .HasPrincipalKey("PrimeAPI.Domain.BillHeader", "Id", "DocumentType")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_purchase_order_header_bill_header");
+
+                    b.Navigation("BillHeader");
+                });
+
             modelBuilder.Entity("PrimeAPI.Domain.TaxTreatment", b =>
                 {
                     b.HasOne("PrimeAPI.Domain.GlAccount", "PurchaseGL")
@@ -977,6 +1214,13 @@ namespace PrimeAPI.Migrations
                     b.Navigation("PurchaseGL");
 
                     b.Navigation("SalesGL");
+                });
+
+            modelBuilder.Entity("PrimeAPI.Domain.BillHeader", b =>
+                {
+                    b.Navigation("BillDetails");
+
+                    b.Navigation("POHeader");
                 });
 
             modelBuilder.Entity("PrimeAPI.Domain.GlAccount", b =>

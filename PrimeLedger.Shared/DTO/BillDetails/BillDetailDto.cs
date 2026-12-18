@@ -2,14 +2,15 @@ using PrimeLedger.Shared.Enums;
 
 namespace PrimeLedger.Shared.DTO.BillDetails
 {
-    public class BillDetailDto
+    public sealed class BillDetailDto
     {
         public int Id { get; set; }
         public int DocId { get; set; }
         public string? DocType { get; set; }
         public DocumentType DocumentType { get; set; }
-        public string? RefType { get; set; }
+        public DocumentType? RefType { get; set; }
         public int? RefId { get; set; }
+        public int? RefDetailId { get; set; }
         public int ProductId { get; set; }
         public int ProductUomId { get; set; }
         public int UomId { get; set; }
