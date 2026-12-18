@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Xunit;
+using PrimeAPI.Application.Helpers;
 using PrimeLedger.Shared.DTO.GLAccounts;
 using PrimeLedger.Shared.Enums;
 
@@ -70,8 +71,12 @@ public class GLAccountControllerIntegrationTests
             PropertyNameCaseInsensitive = true
         };
         options2.Converters.Add(new JsonStringEnumConverter());
-        var accounts = await response.Content.ReadFromJsonAsync<List<GlAccountDTO>>(options: options2);
-        Assert.NotEmpty(accounts);
+        var result = await response.Content.ReadFromJsonAsync<PagedResult<GlAccountDTO>>(options: options2);
+        Assert.NotNull(result);
+        Assert.NotEmpty(result.Items);
+        Assert.Equal(1, result.PageNumber);
+        Assert.Equal(10, result.PageSize);
+        Assert.True(result.TotalRecords >= 1);
     }
 
     [Fact]

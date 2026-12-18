@@ -1,0 +1,13 @@
+using PrimeAPI.Domain;
+
+namespace PrimeAPI.Application.Interface
+{
+    public interface IBillDetailRepository
+    {
+        Task<BillDetail?> GetByIdAsync(int id);
+        Task<IReadOnlyList<BillDetail>> GetByDocIdAsync(int docId);
+        Task<BillDetail> AddAsync(BillDetail detail);
+        Task UpdateAsync(BillDetail detail);
+        Task SoftDeleteAsync(int id);
+    }
+}

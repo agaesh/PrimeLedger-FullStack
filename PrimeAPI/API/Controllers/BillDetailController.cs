@@ -1,0 +1,78 @@
+using Microsoft.AspNetCore.Mvc;
+using PrimeAPI.Application.Interface;
+using PrimeLedger.Shared.DTO.BillDetails;
+
+namespace PrimeAPI.Controllers
+{
+    [ApiController]
+    [Route("PrimeApi/bill-details")]
+    public class BillDetailController : ControllerBase
+    {
+        private readonly IBillDetailService _service;
+
+        public BillDetailController(IBillDetailService service) => _service = service;
+
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<BillDetailDto>> GetById(int id)
+        {
+            var detail = await _service.GetByIdAsync(id);
+            return detail == null ? NotFound() : Ok(detail);
+        }
+
+        [HttpGet("document/{docId:int}")]
+        public async Task<ActionResult<IReadOnlyList<BillDetailDto>>> GetByDocId(int docId)
+        {
+            try
+            {
+                return Ok(await _service.GetByDocIdAsync(docId));
+            }
+            catch (ArgumentOutOfRangeException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpPost]
+        public async Task<ActionResult<BillDetailDto>> Create(CreateBillDetailDto dto)
+        {
+            try
+            {
+                var id = await _service.AddAsync(dto);
+                var created = await _service.GetByIdAsync(id);
+                return CreatedAtAction(nameof(GetById), new { id }, created);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> Update(int id, UpdateBillDetailDto dto)
+        {
+            if (id != dto.Id) return BadRequest("ID mismatch.");
+            try
+            {
+                await _service.UpdateAsync(dto);
+                return NoContent();
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound();
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var detail = await _service.GetByIdAsync(id);
+            if (detail == null) return NotFound();
+            await _service.SoftDeleteAsync(id);
+            return NoContent();
+        }
+    }
+}

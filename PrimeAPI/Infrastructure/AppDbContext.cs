@@ -15,6 +15,9 @@
         public DbSet<GlAccount> GlAccounts { get; set; }
         public DbSet<Debtor> Debtors { get; set; }
         public DbSet<Creditor> Creditors { get; set; }
+        public DbSet<BillDetail> BillDetails { get; set; }
+        public DbSet<Uom> Uoms { get; set; }
+        public DbSet<ProductUom> ProductUoms { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -190,6 +193,89 @@
                 entity.HasIndex(e => e.CreditorCode).IsUnique();
                 entity.HasOne(e => e.APControlAccount).WithMany()
                     .HasForeignKey(e => e.APControlAccountId).OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<Uom>(entity =>
+            {
+                entity.ToTable("uoms");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Code).HasColumnName("code").HasMaxLength(50).IsRequired();
+                entity.Property(e => e.Name).HasColumnName("name").HasMaxLength(100).IsRequired();
+                entity.Property(e => e.IsActive).HasColumnName("is_active");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+                entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+                entity.HasIndex(e => e.Code).IsUnique();
+            });
+
+            modelBuilder.Entity<ProductUom>(entity =>
+            {
+                entity.ToTable("product_uoms");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.ProductId).HasColumnName("product_id");
+                entity.Property(e => e.UomId).HasColumnName("uom_id");
+                entity.Property(e => e.ConversionFactor).HasColumnName("conversion_factor").HasPrecision(18, 6);
+                entity.Property(e => e.IsActive).HasColumnName("is_active");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+                entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+                entity.HasIndex(e => new { e.ProductId, e.UomId }).IsUnique();
+                entity.HasOne(e => e.Product).WithMany()
+                    .HasForeignKey(e => e.ProductId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.Uom).WithMany()
+                    .HasForeignKey(e => e.UomId).OnDelete(DeleteBehavior.Restrict);
+                entity.ToTable("product_uoms", table =>
+                    table.HasCheckConstraint("CK_product_uoms_conversion_factor", "[conversion_factor] > 0"));
+            });
+
+            modelBuilder.Entity<BillDetail>(entity =>
+            {
+                entity.ToTable("bill_details");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.DocId).HasColumnName("doc_id");
+                entity.Property(e => e.DocType).HasColumnName("doc_type").HasMaxLength(50);
+                entity.Property(e => e.DocumentType).HasColumnName("document_type").HasConversion<string>().HasMaxLength(10);
+                entity.Property(e => e.RefType).HasColumnName("ref_type").HasMaxLength(50);
+                entity.Property(e => e.RefId).HasColumnName("ref_id");
+                entity.Property(e => e.ProductId).HasColumnName("product_id");
+                entity.Property(e => e.ProductUomId).HasColumnName("product_uom_id");
+                entity.Property(e => e.UomId).HasColumnName("uom_id");
+                entity.Property(e => e.TaxId).HasColumnName("tax_id");
+                entity.Property(e => e.AccountId).HasColumnName("account_id");
+                entity.Property(e => e.UomQuantity).HasColumnName("uom_quantity").HasPrecision(18, 6);
+                entity.Property(e => e.Quantity).HasColumnName("quantity").HasPrecision(18, 4);
+                entity.Property(e => e.BaseQuantity).HasColumnName("base_quantity").HasPrecision(18, 4);
+                entity.Property(e => e.Amount).HasColumnName("amount").HasPrecision(19, 4);
+                entity.Property(e => e.DiscountRate).HasColumnName("discount_rate").HasPrecision(9, 4);
+                entity.Property(e => e.DiscountAmount).HasColumnName("discount_amount").HasPrecision(19, 2);
+                entity.Property(e => e.Subtotal).HasColumnName("subtotal").HasPrecision(19, 2);
+                entity.Property(e => e.TaxRate).HasColumnName("tax_rate").HasPrecision(9, 4);
+                entity.Property(e => e.TaxAmount).HasColumnName("tax_amount").HasPrecision(19, 2);
+                entity.Property(e => e.SubtotalInclTax).HasColumnName("subtotal_incl_tax").HasPrecision(19, 2);
+                entity.Property(e => e.Description).HasColumnName("description").HasMaxLength(500);
+                entity.Property(e => e.Remarks).HasColumnName("remarks").HasMaxLength(1000);
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+                entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+                entity.Property(e => e.IsDeleted).HasColumnName("is_deleted");
+                entity.HasIndex(e => new { e.DocId, e.DocumentType });
+                entity.HasIndex(e => e.ProductId);
+                entity.HasIndex(e => e.ProductUomId);
+                entity.HasOne(e => e.Product).WithMany()
+                    .HasForeignKey(e => e.ProductId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.ProductUom).WithMany()
+                    .HasForeignKey(e => e.ProductUomId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.Uom).WithMany()
+                    .HasForeignKey(e => e.UomId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.Tax).WithMany()
+                    .HasForeignKey(e => e.TaxId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.Account).WithMany()
+                    .HasForeignKey(e => e.AccountId).OnDelete(DeleteBehavior.Restrict);
+                entity.ToTable("bill_details", table =>
+                {
+                    table.HasCheckConstraint("CK_bill_details_quantity", "[quantity] > 0");
+                    table.HasCheckConstraint("CK_bill_details_uom_quantity", "[uom_quantity] > 0");
+                    table.HasCheckConstraint("CK_bill_details_discount_rate", "[discount_rate] >= 0 AND [discount_rate] <= 100");
+                    table.HasCheckConstraint("CK_bill_details_tax_rate", "[tax_rate] >= 0 AND [tax_rate] <= 100");
+                });
             });
         }
     }
