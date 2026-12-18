@@ -10,6 +10,35 @@ namespace PrimeTest.UnitTests
     public class BillDetailServiceTests
     {
         [Fact]
+        public async Task GetByDocIdAsync_ReturnsPagedItemsAndTotalCount()
+        {
+            var mocks = CreateMocks();
+            mocks.BillDetail.Setup(x => x.GetByDocIdAsync(100, 2, 5))
+                .ReturnsAsync(new List<BillDetail>
+                {
+                    new()
+                    {
+                        Id = 11,
+                        DocId = 100,
+                        DocumentType = DocumentType.PO,
+                        ProductId = 1,
+                        ProductUomId = 2,
+                        UomId = 3,
+                        UomQuantity = 1,
+                        Quantity = 1,
+                        BaseQuantity = 1
+                    }
+                });
+            mocks.BillDetail.Setup(x => x.GetTotalByDocIdAsync(100)).ReturnsAsync(12);
+
+            var result = await CreateService(mocks).GetByDocIdAsync(100, 2, 5);
+
+            Assert.Single(result.Items);
+            Assert.Equal(11, result.Items[0].Id);
+            Assert.Equal(12, result.TotalRecords);
+        }
+
+        [Fact]
         public async Task AddAsync_CalculatesConversionDiscountAndTax()
         {
             var mocks = CreateMocks();

@@ -29,11 +29,14 @@ namespace PrimeAPI.Application.Service
         public async Task<BillDetailDto?> GetByIdAsync(int id) =>
             ToDto(await _repository.GetByIdAsync(id));
 
-        public async Task<IReadOnlyList<BillDetailDto>> GetByDocIdAsync(int docId)
+        public async Task<(IReadOnlyList<BillDetailDto> Items, int TotalRecords)> GetByDocIdAsync(int docId, int pageNumber, int pageSize)
         {
             if (docId <= 0) throw new ArgumentOutOfRangeException(nameof(docId));
-            var records = await _repository.GetByDocIdAsync(docId);
-            return records.Select(ToDto).Cast<BillDetailDto>().ToList();
+            if (pageNumber < 1) throw new ArgumentOutOfRangeException(nameof(pageNumber));
+            if (pageSize < 1) throw new ArgumentOutOfRangeException(nameof(pageSize));
+            var records = await _repository.GetByDocIdAsync(docId, pageNumber, pageSize);
+            var totalRecords = await _repository.GetTotalByDocIdAsync(docId);
+            return (records.Select(ToDto).Cast<BillDetailDto>().ToList(), totalRecords);
         }
 
         public async Task<int> AddAsync(CreateBillDetailDto dto)

@@ -20,11 +20,23 @@ namespace PrimeAPI.Controllers
         }
 
         [HttpGet("document/{docId:int}")]
-        public async Task<ActionResult<IReadOnlyList<BillDetailDto>>> GetByDocId(int docId)
+        public async Task<ActionResult<PagedResult<BillDetailDto>>> GetByDocId(
+            int docId,
+            int pageNumber = 1,
+            int pageSize = 10)
         {
             try
             {
-                return Ok(await _service.GetByDocIdAsync(docId));
+                var result = await _service.GetByDocIdAsync(docId, pageNumber, pageSize);
+                var pagedResult = new PagedResult<BillDetailDto>
+                {
+                    Items = result.Items,
+                    TotalRecords = result.TotalRecords,
+                    PageNumber = pageNumber,
+                    PageSize = pageSize,
+                    TotalPages = (int)Math.Ceiling(result.TotalRecords / (double)pageSize)
+                };
+                return Ok(pagedResult);
             }
             catch (ArgumentOutOfRangeException ex)
             {

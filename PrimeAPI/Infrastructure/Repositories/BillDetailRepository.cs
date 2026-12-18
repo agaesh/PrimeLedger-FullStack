@@ -20,13 +20,18 @@ namespace PrimeAPI.Infrastructure.Repositories
                 .Include(x => x.Account)
                 .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
 
-        public async Task<IReadOnlyList<BillDetail>> GetByDocIdAsync(int docId) =>
+        public async Task<IReadOnlyList<BillDetail>> GetByDocIdAsync(int docId, int pageNumber, int pageSize) =>
             await _context.BillDetails
                 .Include(x => x.Product)
                 .Include(x => x.Uom)
                 .Where(x => x.DocId == docId && !x.IsDeleted)
                 .OrderBy(x => x.Id)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
                 .ToListAsync();
+
+        public Task<int> GetTotalByDocIdAsync(int docId) =>
+            _context.BillDetails.CountAsync(x => x.DocId == docId && !x.IsDeleted);
 
         public async Task<BillDetail> AddAsync(BillDetail detail)
         {

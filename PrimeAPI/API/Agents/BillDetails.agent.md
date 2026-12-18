@@ -53,6 +53,8 @@ using `decimal` and `MidpointRounding.AwayFromZero`.
 ## Verification
 
 - Build `PrimeAPI` and `PrimeTest`.
+- The document-line GET endpoint accepts `pageNumber` and `pageSize` and returns
+  `PagedResult<BillDetailDto>`, matching existing collection endpoint conventions.
 - Add focused service/repository tests for conversion, mismatch, historical snapshots,
   discounts, taxes, and PO/SO/INV document types.
 - Generate and inspect an `AddBillDetails` migration. Do not claim success without the
