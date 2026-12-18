@@ -1,0 +1,229 @@
+using Moq;
+using PrimeAPI.Application.Interface;
+using PrimeAPI.Application.Service;
+using PrimeAPI.Domain;
+using PrimeLedger.Shared.DTO.BillDetails;
+using PrimeLedger.Shared.Enums;
+
+namespace PrimeTest.UnitTests
+{
+    public class BillDetailServiceTests
+    {
+        [Fact]
+        public async Task GetByDocIdAsync_ReturnsPagedItemsAndTotalCount()
+        {
+            var mocks = CreateMocks();
+            mocks.BillDetail.Setup(x => x.GetByDocIdAsync(100, 2, 5))
+                .ReturnsAsync(new List<BillDetail>
+                {
+                    new()
+                    {
+                        Id = 11,
+                        DocId = 100,
+                        DocumentType = DocumentType.PO,
+                        ProductId = 1,
+                        ProductUomId = 2,
+                        UomId = 3,
+                        UomQuantity = 1,
+                        Quantity = 1,
+                        BaseQuantity = 1
+                    }
+                });
+            mocks.BillDetail.Setup(x => x.GetTotalByDocIdAsync(100)).ReturnsAsync(12);
+
+            var result = await CreateService(mocks).GetByDocIdAsync(100, 2, 5);
+
+            Assert.Single(result.Items);
+            Assert.Equal(11, result.Items[0].Id);
+            Assert.Equal(12, result.TotalRecords);
+        }
+
+        [Fact]
+        public async Task AddAsync_CalculatesConversionDiscountAndTax()
+        {
+            var mocks = CreateMocks();
+            mocks.Product.Setup(x => x.GetByIdAsync(1)).ReturnsAsync(new ProductMetadata
+            {
+                Code = "MOUSE",
+                Description = "Logitech Mouse",
+                Status = StatusEnum.ACTIVE
+            });
+            mocks.Uom.Setup(x => x.GetByIdAsync(2)).ReturnsAsync(new Uom
+            {
+                Id = 2,
+                Code = "BOX",
+                Name = "Box",
+                IsActive = true
+            });
+            mocks.Uom.Setup(x => x.GetProductUomAsync(3)).ReturnsAsync(new ProductUom
+            {
+                Id = 3,
+                ProductId = 1,
+                UomId = 2,
+                ConversionFactor = 10m,
+                IsActive = true
+            });
+            mocks.Tax.Setup(x => x.GetByIdAsync(4)).ReturnsAsync(new TaxTreatment
+            {
+                Id = 4,
+                Code = "SST",
+                TaxRate = 6m
+            });
+            mocks.BillDetail.Setup(x => x.AddAsync(It.IsAny<BillDetail>()))
+                .ReturnsAsync((BillDetail detail) =>
+                {
+                    detail.Id = 10;
+                    return detail;
+                });
+
+            var service = CreateService(mocks);
+            var id = await service.AddAsync(new CreateBillDetailDto
+            {
+                DocId = 100,
+                DocType = "PO",
+                DocumentType = DocumentType.PO,
+                RefType = "PR",
+                RefId = 12,
+                ProductId = 1,
+                ProductUomId = 3,
+                UomId = 2,
+                TaxId = 4,
+                Quantity = 1m,
+                Amount = 500m,
+                DiscountRate = 10m
+            });
+
+            Assert.Equal(10, id);
+            mocks.BillDetail.Verify(x => x.AddAsync(It.Is<BillDetail>(detail =>
+                detail.UomQuantity == 10m &&
+                detail.BaseQuantity == 10m &&
+                detail.DocType == "PO" &&
+                detail.RefType == "PR" &&
+                detail.RefId == 12 &&
+                detail.DiscountAmount == 50m &&
+                detail.Subtotal == 450m &&
+                detail.TaxAmount == 27m &&
+                detail.SubtotalInclTax == 477m)), Times.Once);
+        }
+
+        [Fact]
+        public async Task AddAsync_RejectsProductUomMismatch()
+        {
+            var mocks = CreateMocks();
+            mocks.Product.Setup(x => x.GetByIdAsync(1)).ReturnsAsync(new ProductMetadata
+            {
+                Code = "MOUSE",
+                Description = "Logitech Mouse",
+                Status = StatusEnum.ACTIVE
+            });
+            mocks.Uom.Setup(x => x.GetByIdAsync(2)).ReturnsAsync(new Uom
+            {
+                Id = 2,
+                Code = "BOX",
+                Name = "Box",
+                IsActive = true
+            });
+            mocks.Uom.Setup(x => x.GetProductUomAsync(3)).ReturnsAsync(new ProductUom
+            {
+                Id = 3,
+                ProductId = 99,
+                UomId = 2,
+                ConversionFactor = 10m,
+                IsActive = true
+            });
+
+            var service = CreateService(mocks);
+
+            var exception = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                service.AddAsync(new CreateBillDetailDto
+                {
+                    DocId = 100,
+                    DocumentType = DocumentType.SO,
+                    ProductId = 1,
+                    ProductUomId = 3,
+                    UomId = 2,
+                    Quantity = 1m,
+                    Amount = 500m
+                }));
+
+            Assert.Contains("does not belong", exception.Message);
+        }
+
+        [Fact]
+        public async Task UpdateAsync_PreservesUomSnapshotWhenConfigurationIsUnchanged()
+        {
+            var mocks = CreateMocks();
+            var existing = new BillDetail
+            {
+                Id = 10,
+                DocId = 100,
+                DocumentType = DocumentType.INV,
+                ProductId = 1,
+                ProductUomId = 3,
+                UomId = 2,
+                UomQuantity = 10m,
+                Quantity = 1m,
+                Amount = 500m
+            };
+            mocks.BillDetail.Setup(x => x.GetByIdAsync(10)).ReturnsAsync(existing);
+            mocks.Product.Setup(x => x.GetByIdAsync(1)).ReturnsAsync(new ProductMetadata
+            {
+                Code = "MOUSE",
+                Description = "Logitech Mouse",
+                Status = StatusEnum.ACTIVE
+            });
+            mocks.Uom.Setup(x => x.GetByIdAsync(2)).ReturnsAsync(new Uom
+            {
+                Id = 2,
+                Code = "BOX",
+                Name = "Box",
+                IsActive = true
+            });
+            mocks.Uom.Setup(x => x.GetProductUomAsync(3)).ReturnsAsync(new ProductUom
+            {
+                Id = 3,
+                ProductId = 1,
+                UomId = 2,
+                ConversionFactor = 12m,
+                IsActive = true
+            });
+
+            var service = CreateService(mocks);
+            await service.UpdateAsync(new UpdateBillDetailDto
+            {
+                Id = 10,
+                DocId = 100,
+                DocumentType = DocumentType.INV,
+                ProductId = 1,
+                ProductUomId = 3,
+                UomId = 2,
+                Quantity = 2m,
+                Amount = 500m
+            });
+
+            Assert.Equal(10m, existing.UomQuantity);
+            Assert.Equal(20m, existing.BaseQuantity);
+        }
+
+        private static Mocks CreateMocks() => new()
+        {
+            BillDetail = new Mock<IBillDetailRepository>(),
+            Product = new Mock<IProductMetadataRepository>(),
+            Tax = new Mock<ITaxTreatmentRepository>(),
+            Account = new Mock<IGLAccountRepository>(),
+            Uom = new Mock<IUomRepository>()
+        };
+
+        private static BillDetailService CreateService(Mocks mocks) =>
+            new(mocks.BillDetail.Object, mocks.Product.Object, mocks.Tax.Object, mocks.Account.Object, mocks.Uom.Object);
+
+        private sealed class Mocks
+        {
+            public required Mock<IBillDetailRepository> BillDetail { get; init; }
+            public required Mock<IProductMetadataRepository> Product { get; init; }
+            public required Mock<ITaxTreatmentRepository> Tax { get; init; }
+            public required Mock<IGLAccountRepository> Account { get; init; }
+            public required Mock<IUomRepository> Uom { get; init; }
+        }
+    }
+}
