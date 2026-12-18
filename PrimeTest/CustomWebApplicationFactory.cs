@@ -51,6 +51,16 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
                 db.GlAccounts.AddRange(
                     new GlAccount
                     {
+                        AccountCode = "1000",
+                        AccountName = "Trade Debtors",
+                        AccountType = AccountType.ASSET,
+                        NormalBalance = NormalBalance.DEBIT,
+                        AllowPosting = true,
+                        IsActive = true,
+                        CreatedDate = DateTime.UtcNow
+                    },
+                    new GlAccount
+                    {
                         AccountCode = "2000",
                         AccountName = "GST Input Tax",
                         AccountType = AccountType.LIABILITY,
