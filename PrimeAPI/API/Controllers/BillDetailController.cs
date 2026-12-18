@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using PrimeAPI.Application.Interface;
+using PrimeAPI.Application.Helpers;
 using PrimeLedger.Shared.DTO.BillDetails;
 
 namespace PrimeAPI.Controllers
@@ -20,7 +21,7 @@ namespace PrimeAPI.Controllers
         }
 
         [HttpGet("document/{docId:int}")]
-        public async Task<ActionResult<PagedResult<BillDetailDto>>> GetByDocId(
+        public async Task<ActionResult<ApiResponse<PagedResult<BillDetailDto>>>> GetByDocId(
             int docId,
             int pageNumber = 1,
             int pageSize = 10)
@@ -36,11 +37,13 @@ namespace PrimeAPI.Controllers
                     PageSize = pageSize,
                     TotalPages = (int)Math.Ceiling(result.TotalRecords / (double)pageSize)
                 };
-                return Ok(pagedResult);
+                return Ok(ApiResponse<PagedResult<BillDetailDto>>.SuccessResponse(
+                    pagedResult,
+                    "Bill details retrieved successfully."));
             }
             catch (ArgumentOutOfRangeException ex)
             {
-                return BadRequest(ex.Message);
+                return BadRequest(ApiResponse<PagedResult<BillDetailDto>>.FailureResponse(ex.Message));
             }
         }
 
