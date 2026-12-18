@@ -35,16 +35,17 @@ namespace PrimeAPI.Infrastructure.Services
             return await _repository.GetAllTaxTreatmentByTypeAsync(type);
         }
 
-        public async Task<int> AddAsync(TaxTreatmentCreateDTO setupDTO)
+        public async Task<int> AddAsync(TaxTreatmentCreateDTO? setupDTO)
         {
-            // Business rule: set audit fields
+            ArgumentNullException.ThrowIfNull(setupDTO);
 
-            if (setupDTO.PurchaseGLId == null)
+            // Business rule: set audit fields
+            if (setupDTO.PurchaseGLId <= 0)
             {
                 throw new InvalidOperationException("Purchase GL Account must be provided");
             }
 
-            if (setupDTO.SalesGLId == null)
+            if (setupDTO.SalesGLId <= 0)
             {
                 throw new InvalidOperationException("Sales GL Account must be provided");
             }
