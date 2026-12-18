@@ -13,6 +13,8 @@
         public DbSet<TaxTreatment> TaxTreatments { get; set; }
         public DbSet<TaxRegime> TaxRegime { get; set; }
         public DbSet<GlAccount> GlAccounts { get; set; }
+        public DbSet<Debtor> Debtors { get; set; }
+        public DbSet<Creditor> Creditors { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -99,6 +101,95 @@
                       .WithMany(e => e.ChildAccounts)
                       .HasForeignKey(e => e.ParentAccountId)
                       .OnDelete(DeleteBehavior.Restrict); // prevent cascade delete
+            });
+
+            modelBuilder.Entity<Debtor>(entity =>
+            {
+                entity.ToTable("debtors");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.DebtorCode).HasColumnName("debtor_code").HasMaxLength(50).IsRequired();
+                entity.Property(e => e.DebtorName).HasColumnName("debtor_name").HasMaxLength(200).IsRequired();
+                entity.Property(e => e.DebtorType).HasColumnName("debtor_type").HasConversion<string>().HasMaxLength(30);
+                entity.Property(e => e.RelationshipType).HasColumnName("relationship_type").HasConversion<string>().HasMaxLength(30);
+                entity.Property(e => e.RegistrationType).HasColumnName("registration_type").HasConversion<string>().HasMaxLength(30);
+                entity.Property(e => e.CreditLimit).HasColumnName("credit_limit").HasPrecision(18, 2);
+                entity.Property(e => e.CurrencyCode).HasColumnName("currency_code").HasMaxLength(3).IsRequired();
+                entity.Property(e => e.ARControlAccountId).HasColumnName("ar_control_account_id");
+                entity.Property(e => e.CreditTermDays).HasColumnName("credit_term_days");
+                entity.Property(e => e.IsCreditAllowed).HasColumnName("is_credit_allowed");
+                entity.Property(e => e.IsActive).HasColumnName("is_active");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+                entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+                entity.Property(e => e.CreatedBy).HasColumnName("created_by").HasMaxLength(100);
+                entity.Property(e => e.UpdatedBy).HasColumnName("updated_by").HasMaxLength(100);
+                entity.Property(e => e.IsDeleted).HasColumnName("is_deleted");
+                entity.Property(e => e.ContactPerson).HasColumnName("contact_person").HasMaxLength(100);
+                entity.Property(e => e.ContactNo).HasColumnName("contact_no").HasMaxLength(30);
+                entity.Property(e => e.Telephone).HasColumnName("telephone").HasMaxLength(30);
+                entity.Property(e => e.Email).HasColumnName("email").HasMaxLength(200);
+                entity.Property(e => e.Website).HasColumnName("website").HasMaxLength(500);
+                entity.Property(e => e.TinNo).HasColumnName("tin_no").HasMaxLength(30);
+                entity.Property(e => e.RegistrationNo).HasColumnName("registration_no").HasMaxLength(50);
+                entity.Property(e => e.SSTRegistrationNo).HasColumnName("sst_registration_no").HasMaxLength(30);
+                entity.Property(e => e.MSICCode).HasColumnName("msic_code").HasMaxLength(20);
+                entity.Property(e => e.BusinessActivity).HasColumnName("business_activity").HasMaxLength(500);
+                entity.Property(e => e.AddressLine1).HasColumnName("address_line_1").HasMaxLength(250);
+                entity.Property(e => e.AddressLine2).HasColumnName("address_line_2").HasMaxLength(250);
+                entity.Property(e => e.AddressLine3).HasColumnName("address_line_3").HasMaxLength(250);
+                entity.Property(e => e.Postcode).HasColumnName("postcode").HasMaxLength(20);
+                entity.Property(e => e.City).HasColumnName("city").HasMaxLength(100);
+                entity.Property(e => e.State).HasColumnName("state").HasMaxLength(100);
+                entity.Property(e => e.Country).HasColumnName("country").HasMaxLength(100);
+                entity.HasIndex(e => e.DebtorCode).IsUnique();
+                entity.HasOne(e => e.ARControlAccount).WithMany()
+                    .HasForeignKey(e => e.ARControlAccountId).OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<Creditor>(entity =>
+            {
+                entity.ToTable("creditors");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id");
+                entity.Property(e => e.CreditorCode).HasColumnName("creditor_code").HasMaxLength(50).IsRequired();
+                entity.Property(e => e.CreditorName).HasColumnName("creditor_name").HasMaxLength(200).IsRequired();
+                entity.Property(e => e.CreditorType).HasColumnName("creditor_type").HasConversion<string>().HasMaxLength(30);
+                entity.Property(e => e.RelationshipType).HasColumnName("relationship_type").HasConversion<string>().HasMaxLength(30);
+                entity.Property(e => e.RegistrationType).HasColumnName("registration_type").HasConversion<string>().HasMaxLength(30);
+                entity.Property(e => e.CurrencyCode).HasColumnName("currency_code").HasMaxLength(3).IsRequired();
+                entity.Property(e => e.PaymentTermDays).HasColumnName("payment_term_days");
+                entity.Property(e => e.APControlAccountId).HasColumnName("ap_control_account_id");
+                entity.Property(e => e.BankName).HasColumnName("bank_name").HasMaxLength(150);
+                entity.Property(e => e.BankAccountName).HasColumnName("bank_account_name").HasMaxLength(200);
+                entity.Property(e => e.BankAccountNo).HasColumnName("bank_account_no").HasMaxLength(50);
+                entity.Property(e => e.BankCode).HasColumnName("bank_code").HasMaxLength(20);
+                entity.Property(e => e.SwiftCode).HasColumnName("swift_code").HasMaxLength(20);
+                entity.Property(e => e.IsActive).HasColumnName("is_active");
+                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+                entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
+                entity.Property(e => e.CreatedBy).HasColumnName("created_by").HasMaxLength(100);
+                entity.Property(e => e.UpdatedBy).HasColumnName("updated_by").HasMaxLength(100);
+                entity.Property(e => e.IsDeleted).HasColumnName("is_deleted");
+                entity.Property(e => e.ContactPerson).HasColumnName("contact_person").HasMaxLength(100);
+                entity.Property(e => e.ContactNo).HasColumnName("contact_no").HasMaxLength(30);
+                entity.Property(e => e.Telephone).HasColumnName("telephone").HasMaxLength(30);
+                entity.Property(e => e.Email).HasColumnName("email").HasMaxLength(200);
+                entity.Property(e => e.Website).HasColumnName("website").HasMaxLength(500);
+                entity.Property(e => e.TinNo).HasColumnName("tin_no").HasMaxLength(30);
+                entity.Property(e => e.RegistrationNo).HasColumnName("registration_no").HasMaxLength(50);
+                entity.Property(e => e.SSTRegistrationNo).HasColumnName("sst_registration_no").HasMaxLength(30);
+                entity.Property(e => e.MSICCode).HasColumnName("msic_code").HasMaxLength(20);
+                entity.Property(e => e.BusinessActivity).HasColumnName("business_activity").HasMaxLength(500);
+                entity.Property(e => e.AddressLine1).HasColumnName("address_line_1").HasMaxLength(250);
+                entity.Property(e => e.AddressLine2).HasColumnName("address_line_2").HasMaxLength(250);
+                entity.Property(e => e.AddressLine3).HasColumnName("address_line_3").HasMaxLength(250);
+                entity.Property(e => e.Postcode).HasColumnName("postcode").HasMaxLength(20);
+                entity.Property(e => e.City).HasColumnName("city").HasMaxLength(100);
+                entity.Property(e => e.State).HasColumnName("state").HasMaxLength(100);
+                entity.Property(e => e.Country).HasColumnName("country").HasMaxLength(100);
+                entity.HasIndex(e => e.CreditorCode).IsUnique();
+                entity.HasOne(e => e.APControlAccount).WithMany()
+                    .HasForeignKey(e => e.APControlAccountId).OnDelete(DeleteBehavior.Restrict);
             });
         }
     }
