@@ -1,12 +1,13 @@
 services:
   db:
-    image: mcr.microsoft.com/mssql/server:2022-latest
+    image: mcr.microsoft.com/mssql/azure-sql-db-server:latest
     environment:
       ACCEPT_EULA: "Y"
-      MSSQL_PID: Developer
       MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:1433:1433"
     volumes:
-      - sql_data:/var/opt/mssql
+      - azure_sql_data:/var/opt/mssql
     healthcheck:
       test:
         [
@@ -16,7 +17,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 12
-      start_period: 30s
+      start_period: 60s
 
   migrator:
     image: primeledger-api:local
@@ -62,4 +63,4 @@ services:
       - backend
 
 volumes:
-  sql_data:
+  azure_sql_data:

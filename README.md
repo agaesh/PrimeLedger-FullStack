@@ -137,7 +137,7 @@ Benefits: independent maintenance, simplified backup/restore, horizontal scalabi
 
 ## 🐳 Run locally with Docker Compose
 
-The Compose setup runs the frontend (Nginx), API, and SQL Server as separate containers. From the repository root:
+The Compose setup runs the frontend (Nginx), API, and Azure SQL Database as separate containers. The database container is for local development and testing; it is not the managed Azure cloud service. From the repository root:
 
 ```bash
 cp .env.example .env
@@ -149,9 +149,9 @@ Set all three variables in `.env` to different strong passwords, then start the 
 docker compose up --build
 ```
 
-Open [http://localhost:8081](http://localhost:8081). The Compose frontend uses host port 8081 so it can run alongside a standalone frontend already using port 8080. Compose uses three distinct images: the frontend and API images are built locally, and SQL Server is pulled from Microsoft Container Registry. The one-shot migration service reuses the API image. It provisions separate database logins and applies EF Core migrations before the API starts. The API login is limited to reading and writing data in the PrimeLedger database; the SQL `sa` and migration credentials are not passed to the API container.
+Open [http://localhost:8081](http://localhost:8081). The Compose frontend uses host port 8081 so it can run alongside a standalone frontend already using port 8080. Compose uses three distinct images: the frontend and API images are built locally, and the Azure SQL Database container image is pulled from Microsoft Container Registry. The one-shot migration service reuses the API image. It provisions separate database-scoped users and applies EF Core migrations before the API starts. The API user is limited to reading and writing data in the PrimeLedger database; the SQL `sa` and migration credentials are not passed to the API container. The database is also available on host port 1433 for local SQL tools.
 
-SQL Server data is kept in a named Docker volume when the containers stop. To stop the stack, run `docker compose down`; `docker compose down -v` also deletes the database volume and its data.
+Azure SQL Database data is kept in the `azure_sql_data` named Docker volume when the containers stop. The existing SQL Server `sql_data` volume is not mounted by this setup and is left untouched. To stop the stack, run `docker compose down`; `docker compose down -v` also deletes the Azure SQL Database volume and its data.
 
 ---
 

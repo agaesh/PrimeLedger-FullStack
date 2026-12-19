@@ -40,45 +40,30 @@ public static class DatabaseProvisioner
 
             await using var createDatabase = adminConnection.CreateCommand();
             createDatabase.CommandText =
-                "IF DB_ID(N'PrimeLedger') IS NULL CREATE DATABASE [PrimeLedger];";
+                "IF NOT EXISTS (SELECT 1 FROM sys.databases WHERE name = N'PrimeLedger') CREATE DATABASE [PrimeLedger];";
             await createDatabase.ExecuteNonQueryAsync();
-
-            await EnsureLoginAsync(adminConnection, "primeledger_app", appPassword);
-            await EnsureLoginAsync(adminConnection, "primeledger_migrator", migratorPassword);
         }
 
         var databaseConnectionString = BuildConnectionString(server, "PrimeLedger", "sa", saPassword);
         await using var databaseConnection = new SqlConnection(databaseConnectionString);
         await databaseConnection.OpenAsync();
 
-        await EnsureDatabaseUserAsync(databaseConnection, "primeledger_app", "db_datareader");
-        await EnsureDatabaseUserAsync(databaseConnection, "primeledger_app", "db_datawriter");
-        await EnsureDatabaseUserAsync(databaseConnection, "primeledger_migrator", "db_owner");
-    }
-
-    private static async Task EnsureLoginAsync(
-        SqlConnection connection,
-        string loginName,
-        string password)
-    {
-        var escapedPassword = password.Replace("'", "''", StringComparison.Ordinal);
-        await using var command = connection.CreateCommand();
-        command.CommandText = $"""
-            IF SUSER_ID(N'{loginName}') IS NULL
-                CREATE LOGIN [{loginName}] WITH PASSWORD = N'{escapedPassword}';
-            """;
-        await command.ExecuteNonQueryAsync();
+        await EnsureDatabaseUserAsync(databaseConnection, "primeledger_app", appPassword, "db_datareader");
+        await EnsureDatabaseUserAsync(databaseConnection, "primeledger_app", appPassword, "db_datawriter");
+        await EnsureDatabaseUserAsync(databaseConnection, "primeledger_migrator", migratorPassword, "db_owner");
     }
 
     private static async Task EnsureDatabaseUserAsync(
         SqlConnection connection,
         string userName,
+        string password,
         string roleName)
     {
+        var escapedPassword = password.Replace("'", "''", StringComparison.Ordinal);
         await using var command = connection.CreateCommand();
         command.CommandText = $"""
             IF DATABASE_PRINCIPAL_ID(N'{userName}') IS NULL
-                CREATE USER [{userName}] FOR LOGIN [{userName}];
+                CREATE USER [{userName}] WITH PASSWORD = N'{escapedPassword}';
 
             IF NOT EXISTS (
                 SELECT 1
