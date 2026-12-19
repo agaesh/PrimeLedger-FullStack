@@ -9,6 +9,7 @@ namespace PrimeAPI.Application.Interface
         Task<int> AddAsync(JournalEntry entry, JournalVoucherAudit audit);
         Task<bool> UpdateDraftAsync(int id, JournalEntry entry, JournalVoucherAudit audit);
         Task<bool> DeleteDraftAsync(int id);
+        Task<JournalEntry?> SubmitAsync(int id, JournalVoucherAudit audit);
         Task<JournalEntry?> TransitionAsync(
             int id,
             JournalVoucherStatus expectedStatus,

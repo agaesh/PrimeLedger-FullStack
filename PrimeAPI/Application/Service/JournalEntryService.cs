@@ -85,19 +85,10 @@ namespace PrimeAPI.Application.Service
             return _repository.DeleteDraftAsync(id);
         }
 
-        public async Task<JournalEntry?> SubmitAsync(int id)
+        public Task<JournalEntry?> SubmitAsync(int id)
         {
-            var entry = await GetExpectedStatusAsync(id, JournalVoucherStatus.Draft);
-            if (entry == null)
-            {
-                return null;
-            }
-
-            ValidateEntry(entry);
-            return await _repository.TransitionAsync(
+            return _repository.SubmitAsync(
                 id,
-                JournalVoucherStatus.Draft,
-                JournalVoucherStatus.Submitted,
                 CreateAudit(JournalVoucherAuditAction.Submitted));
         }
 
@@ -137,7 +128,7 @@ namespace PrimeAPI.Application.Service
                 return null;
             }
 
-            ValidateEntry(entry);
+            entry.ValidateForPosting();
             var postedAt = DateTime.UtcNow;
             return await _repository.TransitionAsync(
                 id,
@@ -169,7 +160,7 @@ namespace PrimeAPI.Application.Service
                 throw new InvalidOperationException("This journal voucher has already been reversed.");
             }
 
-            ValidateEntry(entry);
+            entry.ValidateForPosting();
 
             var date = (reversalDate ?? DateTime.UtcNow).Date;
             var originalAudit = CreateAudit(JournalVoucherAuditAction.Reversed);
@@ -221,32 +212,5 @@ namespace PrimeAPI.Application.Service
             };
         }
 
-        private static void ValidateEntry(JournalEntry entry)
-        {
-            ArgumentNullException.ThrowIfNull(entry);
-
-            if (entry.Lines == null || entry.Lines.Count < 2)
-            {
-                throw new ArgumentException("A journal voucher must contain at least two lines.", nameof(entry));
-            }
-
-            if (entry.Lines.Any(line =>
-                    line.Debit < 0 ||
-                    line.Credit < 0 ||
-                    (line.Debit > 0) == (line.Credit > 0)))
-            {
-                throw new ArgumentException(
-                    "Each journal line must have either a positive debit or a positive credit, but not both.",
-                    nameof(entry));
-            }
-
-            var totalDebits = entry.Lines.Sum(line => line.Debit);
-            var totalCredits = entry.Lines.Sum(line => line.Credit);
-
-            if (totalDebits != totalCredits)
-            {
-                throw new ArgumentException("Total debits must equal total credits.", nameof(entry));
-            }
-        }
     }
 }

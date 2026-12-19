@@ -188,12 +188,34 @@ namespace PrimeAPI.Infrastructure.Repositories
             }
         }
 
-    public async Task<JournalEntry?> TransitionAsync(
+    public Task<JournalEntry?> SubmitAsync(int id, JournalVoucherAudit audit)
+    {
+        return TransitionAsyncCore(
+            id,
+            JournalVoucherStatus.Draft,
+            JournalVoucherStatus.Submitted,
+            audit,
+            null,
+            entry => entry.ValidateForPosting());
+    }
+
+    public Task<JournalEntry?> TransitionAsync(
         int id,
         JournalVoucherStatus expectedStatus,
         JournalVoucherStatus targetStatus,
         JournalVoucherAudit audit,
         DateTime? postedAt = null)
+    {
+        return TransitionAsyncCore(id, expectedStatus, targetStatus, audit, postedAt, null);
+    }
+
+    private async Task<JournalEntry?> TransitionAsyncCore(
+        int id,
+        JournalVoucherStatus expectedStatus,
+        JournalVoucherStatus targetStatus,
+        JournalVoucherAudit audit,
+        DateTime? postedAt,
+        Action<JournalEntry>? validate)
     {
         var transaction = await BeginTransactionAsync();
 
@@ -213,6 +235,9 @@ namespace PrimeAPI.Infrastructure.Repositories
                 throw new InvalidOperationException(
                     $"A journal voucher in {entry.Status} status cannot perform this action.");
             }
+
+            // Validate the loaded entry before changing its status within this transaction.
+            validate?.Invoke(entry);
 
             entry.Status = targetStatus;
             entry.UpdatedAt = audit.OccurredAtUtc;

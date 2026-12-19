@@ -80,4 +80,30 @@ public class JournalEntry
 
     [JsonIgnore]
     public virtual ICollection<JournalVoucherAudit> AuditTrail { get; set; } = new List<JournalVoucherAudit>();
+
+    public void ValidateForPosting()
+    {
+        if (Lines == null || Lines.Count < 2)
+        {
+            throw new ArgumentException("A journal voucher must contain at least two lines.", "entry");
+        }
+
+        if (Lines.Any(line =>
+                line.Debit < 0 ||
+                line.Credit < 0 ||
+                (line.Debit > 0) == (line.Credit > 0)))
+        {
+            throw new ArgumentException(
+                "Each journal line must have either a positive debit or a positive credit, but not both.",
+                "entry");
+        }
+
+        var totalDebits = Lines.Sum(line => line.Debit);
+        var totalCredits = Lines.Sum(line => line.Credit);
+
+        if (totalDebits != totalCredits)
+        {
+            throw new ArgumentException("Total debits must equal total credits.", "entry");
+        }
+    }
 }
