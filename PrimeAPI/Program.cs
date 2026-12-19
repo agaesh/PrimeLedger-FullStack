@@ -3,6 +3,7 @@ using PrimeAPI.Application.Interface;
 using PrimeAPI.Application.Service;
 using PrimeAPI.Application.Services;
 using PrimeAPI.Infrasfructure;
+using PrimeAPI.Infrastructure;
 using PrimeAPI.Infrastructure.Repositories;
 using PrimeAPI.Infrastructure.Services;
 using PrimeAPI.Repositories;
@@ -20,12 +21,31 @@ builder.Services.AddOpenApi();
 var isIntegrationTest = builder.Environment.IsEnvironment("IntegrationTesting") || 
                         builder.Configuration.GetValue<bool>("IntegrationTesting", false);
 
+var defaultConnectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+var databaseServer = builder.Configuration["Database:Server"];
+var databaseUserName = builder.Configuration["Database:Username"];
+var databasePassword = builder.Configuration["Database:Password"];
+
+if (databaseServer is not null || databaseUserName is not null || databasePassword is not null)
+{
+    if (string.IsNullOrWhiteSpace(databaseServer) ||
+        string.IsNullOrWhiteSpace(databaseUserName) ||
+        string.IsNullOrWhiteSpace(databasePassword))
+    {
+        throw new InvalidOperationException("Database server, username, and password must all be configured together.");
+    }
+
+    defaultConnectionString = DatabaseProvisioner.BuildConnectionString(
+        databaseServer,
+        "PrimeLedger",
+        databaseUserName,
+        databasePassword);
+}
+
 if (!isIntegrationTest)
 {
     builder.Services.AddDbContext<AppDbContext>(options =>
-        options.UseSqlServer(
-            builder.Configuration.GetConnectionString("DefaultConnection")
-        ));
+        options.UseSqlServer(defaultConnectionString));
 }
 
 builder.Services.AddControllers()
@@ -66,6 +86,32 @@ builder.Services.AddScoped<IJournalEntryRepository, JournalEntryRepository>();
 builder.Services.AddScoped<IJournalEntryService, JournalEntryService>();
 
 var app = builder.Build();
+
+if (!isIntegrationTest && builder.Configuration.GetValue<bool>("Database:ProvisionOnStartup"))
+{
+    var server = builder.Configuration["Database:Server"]
+        ?? throw new InvalidOperationException("Database provisioning requires a server.");
+    var saPassword = builder.Configuration["Database:SaPassword"]
+        ?? throw new InvalidOperationException("Database provisioning requires an administrator password.");
+    var appPassword = builder.Configuration["Database:AppPassword"]
+        ?? throw new InvalidOperationException("Database provisioning requires an application password.");
+    var migratorPassword = builder.Configuration["Database:MigratorPassword"]
+        ?? throw new InvalidOperationException("Database provisioning requires a migration password.");
+
+    await DatabaseProvisioner.ProvisionAsync(server, saPassword, appPassword, migratorPassword);
+}
+
+if (!isIntegrationTest && builder.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await dbContext.Database.MigrateAsync();
+}
+
+if (builder.Configuration.GetValue<bool>("Database:MigrationOnly"))
+{
+    return;
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

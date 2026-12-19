@@ -135,6 +135,26 @@ Benefits: independent maintenance, simplified backup/restore, horizontal scalabi
 
 ---
 
+## 🐳 Run locally with Docker Compose
+
+The Compose setup runs the frontend (Nginx), API, and SQL Server as separate containers. From the repository root:
+
+```bash
+cp .env.example .env
+```
+
+Set all three variables in `.env` to different strong passwords, then start the stack:
+
+```bash
+docker compose up --build
+```
+
+Open [http://localhost:8081](http://localhost:8081). The Compose frontend uses host port 8081 so it can run alongside a standalone frontend already using port 8080. Compose uses three distinct images: the frontend and API images are built locally, and SQL Server is pulled from Microsoft Container Registry. The one-shot migration service reuses the API image. It provisions separate database logins and applies EF Core migrations before the API starts. The API login is limited to reading and writing data in the PrimeLedger database; the SQL `sa` and migration credentials are not passed to the API container.
+
+SQL Server data is kept in a named Docker volume when the containers stop. To stop the stack, run `docker compose down`; `docker compose down -v` also deletes the database volume and its data.
+
+---
+
 ## 🏛 Architecture
 
 Layered design for clarity and scalability:
