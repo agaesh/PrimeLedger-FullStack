@@ -239,7 +239,7 @@
                 entity.Property(e => e.DocId).HasColumnName("doc_id");
                 entity.Property(e => e.DocType).HasColumnName("doc_type").HasMaxLength(50);
                 entity.Property(e => e.DocumentType).HasColumnName("document_type").HasConversion<string>().HasMaxLength(10);
-                entity.Property(e => e.RefType).HasColumnName("ref_type").HasConversion<string>().HasMaxLength(50);
+                entity.Property(e => e.RefType).HasColumnName("ref_type").HasConversion<string>().HasMaxLength(10);
                 entity.Property(e => e.RefId).HasColumnName("ref_id");
                 entity.Property(e => e.RefDetailId).HasColumnName("ref_detail_id");
                 entity.Property(e => e.ProductId).HasColumnName("product_id");

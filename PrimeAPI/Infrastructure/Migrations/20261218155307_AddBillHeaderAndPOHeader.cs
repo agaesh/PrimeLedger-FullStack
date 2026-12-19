@@ -121,6 +121,17 @@ namespace PrimeAPI.Infrastructure.Migrations
                 type: "int",
                 nullable: true);
 
+            migrationBuilder.AlterColumn<string>(
+                name: "ref_type",
+                table: "bill_details",
+                type: "nvarchar(10)",
+                maxLength: 10,
+                nullable: true,
+                oldClrType: typeof(string),
+                oldType: "nvarchar(50)",
+                oldMaxLength: 50,
+                oldNullable: true);
+
             migrationBuilder.AddUniqueConstraint(
                 name: "ak_bill_details_id_doc_id_document_type",
                 table: "bill_details",
@@ -280,6 +291,17 @@ namespace PrimeAPI.Infrastructure.Migrations
             migrationBuilder.DropIndex(
                 name: "ix_bill_details_ref_id_ref_type",
                 table: "bill_details");
+
+            migrationBuilder.AlterColumn<string>(
+                name: "ref_type",
+                table: "bill_details",
+                type: "nvarchar(50)",
+                maxLength: 50,
+                nullable: true,
+                oldClrType: typeof(string),
+                oldType: "nvarchar(10)",
+                oldMaxLength: 10,
+                oldNullable: true);
 
             migrationBuilder.DropCheckConstraint(
                 name: "ck_bill_details_ref_detail_requires_document",
