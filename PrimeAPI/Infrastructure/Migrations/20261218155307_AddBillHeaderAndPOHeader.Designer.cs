@@ -108,8 +108,8 @@ namespace PrimeAPI.Infrastructure.Migrations
                         .HasColumnName("ref_id");
 
                     b.Property<string>("RefType")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
                         .HasColumnName("ref_type");
 
                     b.Property<string>("Remarks")
