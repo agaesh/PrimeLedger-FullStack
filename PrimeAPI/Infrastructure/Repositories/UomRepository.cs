@@ -11,6 +11,12 @@ namespace PrimeAPI.Infrastructure.Repositories
 
         public UomRepository(AppDbContext context) => _context = context;
 
+        public Task<List<Uom>> GetAllAsync(CancellationToken cancellationToken) =>
+            _context.Uoms
+                .AsNoTracking()
+                .OrderBy(x => x.Code)
+                .ToListAsync(cancellationToken);
+
         public Task<Uom?> GetByIdAsync(int id) =>
             _context.Uoms.FirstOrDefaultAsync(x => x.Id == id);
 
