@@ -1,198 +1,110 @@
-# 🌐 PrimeLedger ERP
+# PrimeLedger
 
-> **A modern, enterprise‑grade ERP and Accounting System** built to model real‑world financial operations with a strong emphasis on **scalability, auditability, and clean architecture.**
+PrimeLedger is an in-progress accounting and business-management application. The repository contains a .NET Web API, SQL Server persistence, a React web client, and a Windows Forms client. It is not yet a complete or production-ready ERP: several screens are prototypes, and invoice processing is not connected to automatic general-ledger posting.
 
----
+## Project status
 
-## 📖 Overview
+| Area | Current status |
+|---|---|
+| Backend API | Implemented endpoints for product metadata, products, GL accounts, tax setup, debtors/creditors, bill headers/details, purchase-order headers, and journal vouchers. |
+| Product API | CRUD, filtered/paged listing, GL-account assignment, and UOM catalog endpoints are present on this branch. Product is the intended replacement for ProductMetadata, but that replacement is not complete and the ProductMetadata table/API still exist. |
+| Billing | Bill header/detail validation and amount calculations are implemented. The document types are `PO`, `SO`, and `INV`; this is not a complete invoice lifecycle. |
+| Journal vouchers | A standalone manual journal lifecycle supports draft, submit, approve, post, reject, return-to-draft, cancel, and reversal, with balancing validation and audit records. |
+| Accounting integration | Bill/invoice posting does **not** create journal vouchers automatically. Inventory movements, payment processing, reconciliation, and financial reports are not implemented end-to-end. |
+| React client | Dashboard and Chart of Accounts UI exist. Dashboard values are sample data; Invoice, Documents, and Directory routes are placeholders. |
+| Windows Forms client | Existing desktop forms cover product setup and product metadata workflows; this is a separate legacy client, not the React application's backend layer. |
+| Authentication and tenancy | No authentication handler, JWT flow, role-based authorization, or tenant isolation is wired into the current API. |
 
-**PrimeLedger** is a production‑inspired ERP and Accounting platform designed to demonstrate how complex enterprise financial systems are architected and developed.  
+Use the [development log](DEVELOPMENT_LOG.md) for dated work and next steps. Detailed technical documentation:
 
-Unlike simple CRUD applications, PrimeLedger models **complete business processes**—from procurement and sales to inventory, taxation, and general ledger accounting. Every design decision emphasizes **maintainability, extensibility, and auditability**, making it both a **learning platform** and a **portfolio project** for enterprise software engineering.
+- [Architecture](docs/architecture.md)
+- [Database design](docs/database-design.md)
+- [Accounting workflow](docs/accounting-workflow.md)
+- [Changelog](CHANGELOG.md)
 
----
+## Technology
 
-## 🎯 Objectives
+- **API:** ASP.NET Core / .NET 10, C#, Entity Framework Core 10, SQL Server
+- **Shared contracts:** `PrimeLedger.Shared` DTOs and enums
+- **Web client:** JavaScript, React 19, Vite 8, React Router, Axios, Material UI, and Lucide
+- **Desktop client:** .NET 10 Windows Forms
+- **Tests:** xUnit test project in `PrimeTest`
+- **Containers:** Docker Compose for the web client, API, Azure SQL Database container, and one-shot database migrator
 
-- Architect an enterprise‑grade ERP system  
-- Model real‑world accounting and financial workflows  
-- Implement scalable backend services with clean architecture  
-- Build an audit‑friendly financial platform  
-- Explore database design, optimization, and multi‑tenant strategies  
-- Showcase modern software engineering best practices  
+The backend uses controller, service, repository, domain, and persistence components. It is layered, but it is not a strict Clean Architecture solution with separately enforced dependency boundaries. The frontend is JavaScript/JSX, not TypeScript.
 
----
+## Run with Docker Compose
 
-## 🏗 Core Modules
-
-### Financial Management
-- General Ledger (GL), Chart of Accounts, Journal Entries  
-- Double‑Entry Accounting, Financial Period Management  
-- Trial Balance, P&L, Balance Sheet, Cash Flow, Bank Reconciliation  
-
-### Sales Management
-- Customer Management, Quotations, Orders, Delivery Notes  
-- Invoices, Credit Notes, Customer Payments  
-
-### Purchasing
-- Supplier Management, Requisitions, Purchase Orders  
-- Goods Receipt Notes (GRN), Invoices, Debit Notes, Supplier Payments  
-
-### Inventory Management
-- Product & Warehouse Management  
-- Stock Movement, Adjustments, Transfers, Valuation  
-
-### Tax Management
-- GST, SST, Input/Output Tax, Tax Codes  
-- Tax Reporting & Audit Support  
-
-### User & Security
-- Authentication & Authorization  
-- JWT + Refresh Tokens  
-- Role‑Based Access Control (RBAC)  
-- Multi‑Company Access & Permissions  
-
-### Reporting
-- Financial, Sales, Purchase, Inventory, Tax, and Audit Reports  
-
----
-
-## 🏢 Business Workflows
-
-### Purchase Cycle
-```
-Purchase Requisition → Purchase Order → GRN → Purchase Invoice → Supplier Payment
-```
-
-### Sales Cycle
-```
-Quotation → Sales Order → Delivery Order → Sales Invoice → Customer Payment
-```
-
----
-
-## 💰 Accounting Workflow
-
-PrimeLedger enforces **double‑entry accounting** to ensure balanced transactions:
-
-**Purchase Invoice**
-```
-Inventory                Dr
-GST Input Tax            Dr
-      Accounts Payable               Cr
-```
-
-**Sales Invoice**
-```
-Accounts Receivable      Dr
-      Sales Revenue                  Cr
-      GST Output Tax                 Cr
-```
-
----
-
-## 🔍 Audit‑Friendly Design
-
-- Complete Audit Trail  
-- Soft Delete & Transaction History  
-- Created/Updated Metadata  
-- Approval Workflow  
-- Immutable Financial Records  
-- Document Lifecycle Tracking  
-
----
-
-## 🏢 Multi‑Tenant Architecture
-
-**Database‑per‑Company** design ensures tenant isolation, security, and scalability:
-
-```
-Tenant A → Database A
-Tenant B → Database B
-Tenant C → Database C
-```
-
-Benefits: independent maintenance, simplified backup/restore, horizontal scalability.
-
----
-
-## 🗄 Database Principles
-
-- Third Normal Form (3NF)  
-- Foreign Key Constraints & Transactions  
-- Optimized Indexes, Stored Procedures, Views  
-- Query Optimization & Concurrency Control  
-
----
-
-## ⚙ Technology Stack
-
-**Backend**: ASP.NET Core, C#, EF Core, RESTful APIs  
-**Frontend**: React, TypeScript, Tailwind CSS  
-**Database**: Microsoft SQL Server  
-**Authentication**: JWT, Refresh Tokens, RBAC  
-**DevOps (Planned)**: Docker, GitHub Actions, CI/CD, Google Cloud, Kubernetes  
-
----
-
-## 🐳 Run locally with Docker Compose
-
-The Compose setup runs the frontend (Nginx), API, and Azure SQL Database as separate containers. The database container is for local development and testing; it is not the managed Azure cloud service. From the repository root:
+From the repository root:
 
 ```bash
 cp .env.example .env
 ```
 
-Set all three variables in `.env` to different strong passwords, then start the stack:
+Set distinct strong values for `MSSQL_SA_PASSWORD`, `MSSQL_MIGRATOR_PASSWORD`, and `MSSQL_APP_PASSWORD` in `.env`, then start the stack:
 
 ```bash
 docker compose up --build
 ```
 
-Open [http://localhost:8081](http://localhost:8081). The Compose frontend uses host port 8081 so it can run alongside a standalone frontend already using port 8080. Compose uses three distinct images: the frontend and API images are built locally, and the Azure SQL Database container image is pulled from Microsoft Container Registry. The one-shot migration service reuses the API image. It provisions separate database-scoped users and applies EF Core migrations before the API starts. The API user is limited to reading and writing data in the PrimeLedger database; the SQL `sa` and migration credentials are not passed to the API container. The database is also available on host port 1433 for local SQL tools.
+Open [http://localhost:8081](http://localhost:8081). Compose starts an Azure SQL Database container, provisions separate migration and application users, applies EF Core migrations through the one-shot migrator, and then starts the API and Nginx-hosted React client. The database is bound to `127.0.0.1:1433`; persistent data is stored in the `azure_sql_data` named volume.
 
-Azure SQL Database data is kept in the `azure_sql_data` named Docker volume when the containers stop. The existing SQL Server `sql_data` volume is not mounted by this setup and is left untouched. To stop the stack, run `docker compose down`; `docker compose down -v` also deletes the Azure SQL Database volume and its data.
+Stop the containers with `docker compose down`. `docker compose down -v` also removes the Azure SQL data volume. Do not use the latter if you need to preserve local database contents.
 
----
+## Local development
 
-## 🏛 Architecture
+### Backend
 
-Layered design for clarity and scalability:
+The API requires a SQL Server connection. Configure `ConnectionStrings:DefaultConnection`, or set the `Database:Server`, `Database:Username`, and `Database:Password` settings used by `Program.cs`.
 
+```bash
+dotnet run --project PrimeAPI/PrimeAPI.csproj
 ```
-Presentation Layer → Application Layer → Domain Layer → Infrastructure Layer → Persistence Layer → SQL Server
+
+In Development, the API maps its built-in OpenAPI document. When running outside Compose, database provisioning and migration are controlled by the `Database:ProvisionOnStartup` and `Database:MigrateOnStartup` settings.
+
+### Web client
+
+```bash
+cd client
+npm ci
+npm run dev
 ```
 
-Future enhancements: Clean Architecture, CQRS, MediatR, Event‑Driven Design, Redis, RabbitMQ.
+Set `VITE_API_BASE_URL` to the API base URL for local development. In Compose, Nginx serves the SPA and proxies `/PrimeApi` requests to the backend container.
 
----
+### Tests
 
-## 🚀 Roadmap
+```bash
+dotnet test PrimeTest/PrimeTest.csproj
+```
 
-- Dashboard Analytics  
-- Bank Reconciliation, Budgeting, Fixed Assets  
-- Manufacturing, Payroll, HR Module  
-- API Gateway, Redis, RabbitMQ  
-- Docker, Kubernetes, Google Cloud Deployment  
+The existing GitHub Actions workflow restores, builds, and tests `PrimeTest` with .NET 10. It does not currently run the frontend build or lint commands.
 
----
+## Implemented backend areas
 
-## 💡 Why PrimeLedger?
+- **Product metadata (legacy):** taxonomy-style group, subgroup, category, and brand data, including parent/child metadata relationships. It remains in the current schema and is still used by bill details and product-UOM mappings.
+- **Products:** product CRUD, optional GL references, category code, and a GUID-keyed table are implemented on this branch. Product is intended to replace ProductMetadata; the migration of existing data and removal of the legacy table/API are not complete.
+- **General ledger setup:** GL account CRUD and parent-account relationships.
+- **Tax setup:** tax treatment and tax regime APIs. Tax treatments store purchase and sales GL account references; regimes enforce a single active record per code type.
+- **Contacts:** debtor and creditor master-data CRUD.
+- **Commercial documents:** bill headers/details, paging, purchase-order header extension, reference validation, and calculated totals.
+- **Manual journal vouchers:** CRUD for drafts, status transitions, balancing validation, audit records, and reversal.
 
-PrimeLedger is more than a project—it’s a **portfolio of enterprise engineering practices**. It demonstrates how ERP systems are designed for **financial compliance, scalability, and auditability**, while showcasing modern software architecture principles.
+Implementation details and limits are documented in the [architecture](docs/architecture.md), [database design](docs/database-design.md), and [accounting workflow](docs/accounting-workflow.md) documents. In particular, bill details currently use `ProductMetadata` and its UOM mapping, not the newer GUID-keyed `Product` table.
 
----
+## Planned and incomplete work
 
-## 👨‍💻 Author
+The following are goals, not completed features:
 
-**Agaesh Kumar N Senturvasan**  
-Software Engineer • Backend Developer • ERP & Financial Systems Enthusiast  
+- Link invoice validation and posting to journal-voucher generation and GL posting.
+- Complete the replacement of ProductMetadata with `Product`: migrate existing records, rewire bill details and product-specific UOMs, and only then remove the legacy table/API.
+- Integrate the replacement Product model with tax treatments and product GL accounts.
+- Complete frontend document, directory, and invoice workflows and replace sample dashboard data with API data.
+- Add authentication, authorization, tenant isolation, and appropriate security controls.
+- Implement payments, inventory movement/valuation, bank reconciliation, reporting, and financial statements.
+- Add frontend CI coverage and end-to-end application tests.
 
-- LinkedIn: *(Add your profile)*  
-- GitHub: *(Add your profile)*  
-
----
-
-## 📄 License
+## License
 
 Licensed under the MIT License.
