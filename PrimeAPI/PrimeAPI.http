@@ -1,4 +1,91 @@
 @PrimeAPI_HostAddress = http://localhost:5141
+@productId = 00000000-0000-0000-0000-000000000001
+
+### Get products with filters
+GET {{PrimeAPI_HostAddress}}/products?pageNumber=1&pageSize=10&product_code=ABC&description=widget&group_code=G1&brand_code=B1&sub_group_code=SG1&is_inventory=true&is_package=false&is_assembly=false&is_service=false
+Accept: application/json
+
+###
+
+### Get available UOMs
+GET {{PrimeAPI_HostAddress}}/products/uoms
+Accept: application/json
+
+###
+
+### Create a product
+POST {{PrimeAPI_HostAddress}}/products
+Content-Type: application/json
+
+{
+  "productCode": "ABC-001",
+  "description": "Sample product",
+  "groupCode": "G1",
+  "brandCode": "B1",
+  "subGroupCode": "SG1",
+  "categoryCode": "C1",
+  "uom": "EA",
+  "isInventory": true,
+  "isService": false,
+  "isAssembly": false,
+  "isPackage": false,
+  "isDeposit": false,
+  "isTaxable": false,
+  "taxCode": null,
+  "sellingPrice": 10.00,
+  "costPrice": 5.00
+}
+
+###
+
+### Get a product by ID
+GET {{PrimeAPI_HostAddress}}/products/{{productId}}
+Accept: application/json
+
+###
+
+### Update a product
+PUT {{PrimeAPI_HostAddress}}/products/{{productId}}
+Content-Type: application/json
+
+{
+  "productCode": "ABC-001",
+  "description": "Updated sample product",
+  "groupCode": "G1",
+  "brandCode": "B1",
+  "subGroupCode": "SG1",
+  "categoryCode": "C1",
+  "uom": "EA",
+  "isInventory": true,
+  "isService": false,
+  "isAssembly": false,
+  "isPackage": false,
+  "isDeposit": false,
+  "isTaxable": false,
+  "taxCode": null,
+  "sellingPrice": 12.00,
+  "costPrice": 6.00
+}
+
+###
+
+### Update a product's GL account IDs (null clears an assignment)
+PUT {{PrimeAPI_HostAddress}}/products/{{productId}}/gl-accounts
+Content-Type: application/json
+
+{
+  "salesGLId": 1,
+  "purchaseGLId": 2,
+  "inventoryGLId": 3,
+  "cogsGLId": null
+}
+
+###
+
+### Delete a product
+DELETE {{PrimeAPI_HostAddress}}/products/{{productId}}
+
+###
 
 GET {{PrimeAPI_HostAddress}}/weatherforecast/
 Accept: application/json
