@@ -2,6 +2,7 @@
 {
     using Microsoft.EntityFrameworkCore;
     using PrimeAPI.Domain;
+    using PrimeAPI.Infrastructure.Configurations;
     public class AppDbContext : DbContext
     {
         public AppDbContext(DbContextOptions<AppDbContext> options)
@@ -9,6 +10,7 @@
         {
         }
         public DbSet<ProductMetadata> ProductMetadata { get; set; }
+        public DbSet<Product> Products { get; set; }
 
         public DbSet<TaxTreatment> TaxTreatments { get; set; }
         public DbSet<TaxRegime> TaxRegime { get; set; }
@@ -26,6 +28,7 @@
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+            modelBuilder.ApplyConfiguration(new ProductConfiguration());
 
             modelBuilder.Entity<ProductMetadata>(entity =>
             {

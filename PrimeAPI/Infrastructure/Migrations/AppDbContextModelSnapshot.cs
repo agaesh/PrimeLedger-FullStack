@@ -906,6 +906,211 @@ namespace PrimeAPI.Migrations
                     b.ToTable("GlAccounts");
                 });
 
+            modelBuilder.Entity("PrimeAPI.Domain.POHeader", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AttentionTo")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("attention_to");
+
+                    b.Property<int>("BillHeaderId")
+                        .HasColumnType("int")
+                        .HasColumnName("bill_header_id");
+
+                    b.Property<string>("DeliveryAddress")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("delivery_address");
+
+                    b.Property<string>("DeliveryInstructions")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("delivery_instructions");
+
+                    b.Property<string>("DocumentType")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasColumnName("document_type");
+
+                    b.Property<DateTime?>("ExpectedArrivalDate")
+                        .HasColumnType("date")
+                        .HasColumnName("expected_arrival_date");
+
+                    b.Property<DateTime?>("ExpectedDeliveryDate")
+                        .HasColumnType("date")
+                        .HasColumnName("expected_delivery_date");
+
+                    b.Property<string>("Telephone")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasColumnName("telephone");
+
+                    b.HasKey("Id")
+                        .HasName("pk_purchase_order_header");
+
+                    b.HasIndex("BillHeaderId", "DocumentType")
+                        .IsUnique()
+                        .HasDatabaseName("ux_purchase_order_header_bill_header_id_document_type");
+
+                    b.ToTable("purchase_order_header", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_purchase_order_header_document_type", "[document_type] = 'PO'");
+                        });
+                });
+
+            modelBuilder.Entity("PrimeAPI.Domain.Product", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("NEWID()");
+
+                    b.Property<string>("BrandCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("brand_code");
+
+                    b.Property<int?>("COGSGLId")
+                        .HasColumnType("int")
+                        .HasColumnName("cogs_gl_id");
+
+                    b.Property<string>("CategoryCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("category_code");
+
+                    b.Property<decimal>("CostPrice")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("cost_price");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("GroupCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("group_code");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true)
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsAssembly")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_assembly");
+
+                    b.Property<bool>("IsDeposit")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deposit");
+
+                    b.Property<bool>("IsInventory")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_inventory");
+
+                    b.Property<bool>("IsPackage")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_package");
+
+                    b.Property<bool>("IsService")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_service");
+
+                    b.Property<bool>("IsTaxable")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_taxable");
+
+                    b.Property<string>("ProductCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("product_code");
+
+                    b.Property<int?>("PurchaseGLId")
+                        .HasColumnType("int")
+                        .HasColumnName("purchase_gl_id");
+
+                    b.Property<int?>("SalesGLId")
+                        .HasColumnType("int")
+                        .HasColumnName("sales_gl_id");
+
+                    b.Property<decimal>("SellingPrice")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("selling_price");
+
+                    b.Property<string>("SubGroupCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("sub_group_code");
+
+                    b.Property<string>("TaxCode")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasColumnName("tax_code");
+
+                    b.Property<string>("UOM")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("uom");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int?>("inventoryGLId")
+                        .HasColumnType("int")
+                        .HasColumnName("inventory_gl_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("COGSGLId");
+
+                    b.HasIndex("ProductCode")
+                        .IsUnique();
+
+                    b.HasIndex("inventoryGLId");
+
+                    b.ToTable("Products", (string)null);
+                });
+
             modelBuilder.Entity("PrimeAPI.Domain.ProductMetadata", b =>
                 {
                     b.Property<int>("Id")
@@ -1003,66 +1208,6 @@ namespace PrimeAPI.Migrations
                     b.ToTable("product_uoms", null, t =>
                         {
                             t.HasCheckConstraint("CK_product_uoms_conversion_factor", "[conversion_factor] > 0");
-                        });
-                });
-
-            modelBuilder.Entity("PrimeAPI.Domain.POHeader", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("id");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("AttentionTo")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)")
-                        .HasColumnName("attention_to");
-
-                    b.Property<int>("BillHeaderId")
-                        .HasColumnType("int")
-                        .HasColumnName("bill_header_id");
-
-                    b.Property<string>("DeliveryAddress")
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)")
-                        .HasColumnName("delivery_address");
-
-                    b.Property<string>("DeliveryInstructions")
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)")
-                        .HasColumnName("delivery_instructions");
-
-                    b.Property<string>("DocumentType")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)")
-                        .HasColumnName("document_type");
-
-                    b.Property<DateTime?>("ExpectedArrivalDate")
-                        .HasColumnType("date")
-                        .HasColumnName("expected_arrival_date");
-
-                    b.Property<DateTime?>("ExpectedDeliveryDate")
-                        .HasColumnType("date")
-                        .HasColumnName("expected_delivery_date");
-
-                    b.Property<string>("Telephone")
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)")
-                        .HasColumnName("telephone");
-
-                    b.HasKey("Id")
-                        .HasName("pk_purchase_order_header");
-
-                    b.HasIndex("BillHeaderId", "DocumentType")
-                        .IsUnique()
-                        .HasDatabaseName("ux_purchase_order_header_bill_header_id_document_type");
-
-                    b.ToTable("purchase_order_header", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_purchase_order_header_document_type", "[document_type] = 'PO'");
                         });
                 });
 
@@ -1362,6 +1507,32 @@ namespace PrimeAPI.Migrations
                     b.Navigation("ParentAccount");
                 });
 
+            modelBuilder.Entity("PrimeAPI.Domain.POHeader", b =>
+                {
+                    b.HasOne("PrimeAPI.Domain.BillHeader", "BillHeader")
+                        .WithOne("POHeader")
+                        .HasForeignKey("PrimeAPI.Domain.POHeader", "BillHeaderId", "DocumentType")
+                        .HasPrincipalKey("PrimeAPI.Domain.BillHeader", "Id", "DocumentType")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_purchase_order_header_bill_header");
+
+                    b.Navigation("BillHeader");
+                });
+
+            modelBuilder.Entity("PrimeAPI.Domain.Product", b =>
+                {
+                    b.HasOne("PrimeAPI.Domain.GlAccount", null)
+                        .WithMany()
+                        .HasForeignKey("COGSGLId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("PrimeAPI.Domain.GlAccount", null)
+                        .WithMany()
+                        .HasForeignKey("inventoryGLId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
             modelBuilder.Entity("PrimeAPI.Domain.ProductMetadata", b =>
                 {
                     b.HasOne("PrimeAPI.Domain.ProductMetadata", "Parent")
@@ -1389,19 +1560,6 @@ namespace PrimeAPI.Migrations
                     b.Navigation("Product");
 
                     b.Navigation("Uom");
-                });
-
-            modelBuilder.Entity("PrimeAPI.Domain.POHeader", b =>
-                {
-                    b.HasOne("PrimeAPI.Domain.BillHeader", "BillHeader")
-                        .WithOne("POHeader")
-                        .HasForeignKey("PrimeAPI.Domain.POHeader", "BillHeaderId", "DocumentType")
-                        .HasPrincipalKey("PrimeAPI.Domain.BillHeader", "Id", "DocumentType")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("fk_purchase_order_header_bill_header");
-
-                    b.Navigation("BillHeader");
                 });
 
             modelBuilder.Entity("PrimeAPI.Domain.TaxTreatment", b =>
