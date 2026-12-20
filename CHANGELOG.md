@@ -1,0 +1,38 @@
+# Changelog
+
+Notable project changes are recorded here. Entries are based on the available Git history and current working tree; this repository has no release tags, so no release versions or release dates are invented. Feature maturity is identified as implemented, partial, or planned in the [README](README.md) and [development log](DEVELOPMENT_LOG.md). Planned work is not presented as delivered.
+
+## [Unreleased]
+
+### Added
+
+- **Implemented on the current branch (2026-12-20; unreleased):** Product API CRUD, filtered/paged listing, GL-account assignment and UOM catalog endpoints, plus an EF Core migration for the `Products` table. The repository has no release tag for this work.
+- **Implemented on the current branch (2026-12-20; unreleased):** Added an optional product category code and an additive migration for the `category_code` column.
+- **Implemented (2026-12-19):** Docker Compose development stack with API, React/Nginx frontend, Azure SQL Database container, and a one-shot database provisioner/migrator.
+- **Implemented (2026-12-19):** Manual journal-voucher CRUD, status workflow, audit records, balanced-entry validation, and reversal support.
+- **Implemented (2026-12-18):** Bill header/detail and purchase-order header endpoints, including paging, reference checks, and calculated totals.
+- **Implemented (2026-12-18):** Debtor and creditor master-data CRUD endpoints and schema.
+- **Implemented (2026-06-29):** Tax treatment and tax regime APIs, generic pagination, and API response helpers.
+- **Implemented (2026-06-17):** GL account CRUD and parent-account relationships; tax setup was changed to hold separate purchase and sales GL account references.
+- **Implemented (2026-05-16 onward):** Product metadata APIs and Windows Forms workflows for product metadata, groups, subgroups, brands, and categories.
+
+### Changed
+
+- **Implemented (2026-12-19):** Journal submission validation was moved into the repository transaction to keep validation and status transition atomic.
+- **Partial (2026-12-03):** The React dashboard was componentized, but its displayed accounting data remains hard-coded sample data.
+- **Implemented (2026-06-28):** Replaced the earlier tax setup/history model with `TaxTreatment` and `TaxRegime`; later changes added a database-enforced single active tax regime per code type.
+
+### Fixed
+
+- **Implemented (2026-12-18):** Added validation for tax-treatment account identifiers in the API.
+- **Implemented (2026-12-19):** Corrected the bill-detail source-reference migration to use the document-type length expected by the referenced header key.
+- **Implemented (2026-06-10):** Initialized product metadata status during subgroup creation.
+
+### Removed
+
+- **Implemented (2026-06-28):** Retired the old tax-code setup/history domain and tables in favor of tax treatment and tax regime entities.
+- **Implemented (2026-06-10):** Removed the redundant `name` column from `ProductMetadata`.
+
+### Security
+
+- No verified security-specific changes were identified in the reviewed history. Authentication, JWT, role-based authorization, and tenant isolation are not implemented in the current API.

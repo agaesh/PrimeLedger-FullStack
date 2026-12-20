@@ -58,6 +58,8 @@ builder.Services.AddControllers()
 
 builder.Services.AddScoped<IProductMetadataService,ProductMetadataService>();
 builder.Services.AddScoped<IProductMetadataRepository, ProductMetadataRepository>();
+builder.Services.AddScoped<IProductService, ProductService>();
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
 
 builder.Services.AddScoped<ITaxTreatmentService, TaxTreatmentService>();
 builder.Services.AddScoped<ITaxTreatmentRepository, TaxTreatmentRepository>();
