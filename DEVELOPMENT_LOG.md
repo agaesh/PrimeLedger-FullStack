@@ -1,6 +1,28 @@
 # Development Log
 
-Entries are newest first and summarize significant changes visible in Git history or the current implementation. The repository history spans 2026-05-14 through 2026-12-20. Detailed issue reports and operational deployment outcomes are not consistently recorded in commit history; where unavailable, they are identified as undocumented. Branch implementation status is distinguished from release and deployment status.
+Entries are newest first and summarize significant changes visible in Git history or the current implementation. The repository history spans 2026-05-14 through 2026-12-21. Detailed issue reports and operational deployment outcomes are not consistently recorded in commit history; where unavailable, they are identified as undocumented. Branch implementation status is distinguished from release and deployment status.
+
+## 2026-12-21
+
+### Product GL account references
+**Implemented**
+
+- Configured the optional Sales and Purchase GL IDs as restrictive foreign keys to `GlAccounts`, matching the existing Inventory and COGS account references.
+- Added the `AddProductGlAccountForeignKeys` migration, including database indexes and foreign key constraints for the Sales and Purchase GL IDs.
+- Added model-configuration coverage for all four GL account references and the unique `ProductCode` index.
+
+**Validation**
+
+- The focused product GL-account model test passed.
+- `dotnet ef migrations has-pending-model-changes` reported no differences after generating the migration.
+
+**Status**
+
+- The migration is generated but has not been applied or verified against a database in this change.
+
+**Next Steps**
+
+- Apply the migration in a controlled environment and verify existing product GL IDs all match rows in `GlAccounts`.
 
 ## 2026-12-20
 
@@ -14,7 +36,7 @@ Entries are newest first and summarize significant changes visible in Git histor
 
 **Technical Decisions**
 
-- The new `Product` entity has a GUID key and snake_case columns. Inventory and COGS GL references have restrictive foreign keys; sales and purchase GL identifiers are nullable but are not FK-constrained.
+- The new `Product` entity has a GUID key and snake_case columns. Its nullable Sales, Purchase, Inventory, and COGS GL references all have restrictive foreign keys to `GlAccounts`. `ProductCode` has a unique index.
 - The UOM endpoint returns the global UOM catalog. Existing `ProductUom` relationships target integer-keyed `ProductMetadata`, not the new GUID-keyed `Product`.
 
 **Issues & Solutions**
@@ -25,7 +47,7 @@ Entries are newest first and summarize significant changes visible in Git histor
 
 **Status**
 
-- In Progress. The Product implementation and migrations are committed on the current branch, and the local Compose database has been migrated. No tagged release or other database rollout is established.
+- In Progress. Product implementation and migrations are present on the current branch. The baseline product migrations were previously reported as applied to the local Compose database; the 2026-12-21 GL-account migration has not been applied or verified. No tagged release or other database rollout is established.
 
 **Next Steps**
 

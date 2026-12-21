@@ -322,7 +322,7 @@ Account type and normal balance are stored as strings.
 - `JournalEntryLine.journal_entry_id` references `JournalEntries.id` with cascade delete; `account_id` references `GlAccounts.Id` with restricted delete.
 - `JournalVoucherAudits.JournalEntryId` references `JournalEntries.id` with cascade delete.
 - `JournalEntries.reversal_journal_voucher_id` and `reversed_journal_voucher_id` are self-references with restricted delete.
-- `Products.inventory_gl_id` and `cogs_gl_id` reference `GlAccounts.Id` with restricted delete. `sales_gl_id` and `purchase_gl_id` are nullable but do not currently have foreign-key constraints.
+- `Products.sales_gl_id`, `purchase_gl_id`, `inventory_gl_id`, and `cogs_gl_id` are nullable references to `GlAccounts.Id`; all use restricted delete.
 - `Products.group_code`, `brand_code`, `sub_group_code`, `tax_code`, and `uom` are scalar values without foreign keys to metadata, tax treatment, or UOM tables.
 - **Replacement status:** `Product` is the intended replacement for `ProductMetadata`, but the transition is incomplete. `Products.id` is a GUID, while bill details and `product_uoms` still reference the integer-keyed `ProductMetadata` entity. There is no current FK from `Products` to `ProductMetadata`; the legacy table/API remain until data and dependent relationships are migrated.
 
@@ -364,6 +364,7 @@ Migration files in the repository record these schema milestones:
 | 2026-12-18 | `AddBillDetails`; `AddBillDetailReferenceFields`; `AddBillHeaderAndPOHeader` | Add UOM/bill-detail schema, source references, bill headers, and PO header extension. |
 | 2026-12-20 | `AddProductTable` | Add the GUID-keyed `Products` table. Applied to the local Compose database during this task. |
 | 2026-12-20 | `AddCategoryCodeToProducts` | Add nullable `category_code` to `Products`. Applied to the local Compose database during this task. |
+| 2026-12-21 | `AddProductGlAccountForeignKeys` | Add indexes and foreign-key constraints for product Sales and Purchase GL IDs. Application to a database has not been verified. |
 
 The migration files and model snapshot do not reveal which migrations have been applied to a particular database. Check that database's `__EFMigrationsHistory` before making deployment or rollback decisions.
 
