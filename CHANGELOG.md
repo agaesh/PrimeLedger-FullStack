@@ -8,6 +8,7 @@ Notable project changes are recorded here. Entries are based on the available Gi
 
 - **Implemented on the current branch (2026-12-20; unreleased):** Product API CRUD, filtered/paged listing, GL-account assignment and UOM catalog endpoints, plus an EF Core migration for the `Products` table. The repository has no release tag for this work.
 - **Implemented on the current branch (2026-12-20; unreleased):** Added an optional product category code and an additive migration for the `category_code` column.
+- **Implemented on the current branch (2026-12-21; unreleased):** Added database foreign-key constraints from product Sales and Purchase GL IDs to `GlAccounts`; all four product GL IDs are now constrained, and the `ProductCode` unique index is covered by model tests.
 - **Implemented (2026-12-19):** Docker Compose development stack with API, React/Nginx frontend, Azure SQL Database container, and a one-shot database provisioner/migrator.
 - **Implemented (2026-12-19):** Manual journal-voucher CRUD, status workflow, audit records, balanced-entry validation, and reversal support.
 - **Implemented (2026-12-18):** Bill header/detail and purchase-order header endpoints, including paging, reference checks, and calculated totals.
