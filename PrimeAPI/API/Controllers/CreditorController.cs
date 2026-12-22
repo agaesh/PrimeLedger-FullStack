@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using PrimeAPI.Application.Interface;
 using PrimeAPI.Application.Helpers;
-using PrimeLedger.Shared.DTO.Creditor;
+using PrimeAPI.Application.DTOs.Creditor;
 
 namespace PrimeAPI.Controllers
 {

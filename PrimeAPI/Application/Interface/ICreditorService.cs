@@ -1,4 +1,4 @@
-using PrimeLedger.Shared.DTO.Creditor;
+using PrimeAPI.Application.DTOs.Creditor;
 
 namespace PrimeAPI.Application.Interface
 {

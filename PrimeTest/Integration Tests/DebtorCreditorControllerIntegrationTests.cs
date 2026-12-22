@@ -2,7 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using PrimeLedger.Shared.DTO.Creditor;
+using PrimeAPI.Application.DTOs.Creditor;
 using PrimeLedger.Shared.DTO.Debtor;
 using PrimeLedger.Shared.Enums;
 using Xunit;
