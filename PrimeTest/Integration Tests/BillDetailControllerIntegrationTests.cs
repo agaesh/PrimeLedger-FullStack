@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using PrimeLedger.Shared.DTO.BillDetails;
+using PrimeAPI.Application.DTOs.BillDetails;
 using PrimeAPI.Application.Helpers;
 
 public class BillDetailControllerIntegrationTests : IClassFixture<CustomWebApplicationFactory>

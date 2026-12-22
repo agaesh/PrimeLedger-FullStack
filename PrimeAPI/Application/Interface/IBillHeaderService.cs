@@ -1,4 +1,4 @@
-using PrimeLedger.Shared.DTO.BillHeaders;
+using PrimeAPI.Application.DTOs.BillHeaders;
 using PrimeLedger.Shared.Enums;
 
 namespace PrimeAPI.Application.Interface

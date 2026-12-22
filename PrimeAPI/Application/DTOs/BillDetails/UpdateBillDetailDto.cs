@@ -1,10 +1,12 @@
 using PrimeLedger.Shared.Enums;
 using System.ComponentModel.DataAnnotations;
 
-namespace PrimeLedger.Shared.DTO.BillDetails
+namespace PrimeAPI.Application.DTOs.BillDetails
 {
-    public sealed class CreateBillDetailDto
+    public sealed class UpdateBillDetailDto
     {
+        [Required]
+        public int Id { get; set; }
         [Required]
         public int DocId { get; set; }
         [MaxLength(50)]
@@ -23,14 +25,12 @@ namespace PrimeLedger.Shared.DTO.BillDetails
         public int UomId { get; set; }
         public int? TaxId { get; set; }
         public int? AccountId { get; set; }
-
         [Required]
         public decimal Quantity { get; set; }
         [Required]
         public decimal Amount { get; set; }
         [Range(0, 100)]
         public decimal DiscountRate { get; set; }
-
         [MaxLength(500)]
         public string? Description { get; set; }
         [MaxLength(1000)]

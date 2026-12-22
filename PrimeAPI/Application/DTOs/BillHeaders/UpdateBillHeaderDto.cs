@@ -1,7 +1,7 @@
 using PrimeLedger.Shared.Enums;
 using System.ComponentModel.DataAnnotations;
 
-namespace PrimeLedger.Shared.DTO.BillHeaders
+namespace PrimeAPI.Application.DTOs.BillHeaders
 {
     public sealed class UpdateBillHeaderDto
     {

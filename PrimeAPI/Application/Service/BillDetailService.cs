@@ -1,7 +1,7 @@
 using PrimeAPI.Application.Interface;
 using PrimeAPI.Domain;
-using PrimeLedger.Shared.DTO.BillDetails;
-using PrimeLedger.Shared.DTO.BillHeaders;
+using PrimeAPI.Application.DTOs.BillDetails;
+using PrimeAPI.Application.DTOs.BillHeaders;
 using PrimeLedger.Shared.Enums;
 
 namespace PrimeAPI.Application.Service

@@ -1,6 +1,6 @@
 using PrimeLedger.Shared.Enums;
 
-namespace PrimeLedger.Shared.DTO.BillHeaders
+namespace PrimeAPI.Application.DTOs.BillHeaders
 {
     public sealed class BillHeaderListDto
     {

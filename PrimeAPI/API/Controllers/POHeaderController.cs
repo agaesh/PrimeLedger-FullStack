@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using PrimeAPI.Application.Helpers;
 using PrimeAPI.Application.Interface;
-using PrimeLedger.Shared.DTO.BillHeaders;
+using PrimeAPI.Application.DTOs.BillHeaders;
 
 namespace PrimeAPI.Controllers
 {

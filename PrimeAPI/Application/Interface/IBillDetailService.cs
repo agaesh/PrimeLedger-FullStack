@@ -1,4 +1,4 @@
-using PrimeLedger.Shared.DTO.BillDetails;
+using PrimeAPI.Application.DTOs.BillDetails;
 
 namespace PrimeAPI.Application.Interface
 {
