@@ -1,6 +1,6 @@
 ﻿using PrimeLedger.Shared.Enums;
 
-namespace PrimeLedger.Shared.DTO.GLAccounts
+namespace PrimeAPI.Application.DTOs.GLAccounts
 {
     public class GlAccountCreateDTO
     {

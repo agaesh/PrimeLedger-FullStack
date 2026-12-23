@@ -1,4 +1,4 @@
-﻿using PrimeLedger.Shared.DTO.GLAccounts;
+﻿using PrimeAPI.Application.DTOs.GLAccounts;
 using PrimeLedger.Shared.Enums;
 
 namespace PrimeAPI.Application.Interface

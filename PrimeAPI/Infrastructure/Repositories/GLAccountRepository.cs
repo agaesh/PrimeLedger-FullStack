@@ -2,7 +2,7 @@
 using PrimeAPI.Domain;
 using PrimeAPI.Infrasfructure;
 using PrimeLedger.Shared.Enums;
-using PrimeLedger.Shared.DTO.GLAccounts;
+using PrimeAPI.Application.DTOs.GLAccounts;
 using PrimeAPI.Application.Interface;
 
 namespace PrimeAPI.Infrastructure.Repositories

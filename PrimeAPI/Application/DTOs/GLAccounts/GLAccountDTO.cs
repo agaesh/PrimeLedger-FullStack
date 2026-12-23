@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 
 using PrimeLedger.Shared.Enums;
-namespace PrimeLedger.Shared.DTO.GLAccounts
+namespace PrimeAPI.Application.DTOs.GLAccounts
 {
     public class GlAccountDTO
     {
