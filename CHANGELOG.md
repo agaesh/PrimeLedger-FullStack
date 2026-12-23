@@ -5,7 +5,7 @@ Notable project changes are recorded here. Entries are based on the available Gi
 ## [Unreleased]
 
 ### Added
-
+- **Refactor by removing legacy application and moved files from shared project (2026-12-24; unreleased):** This day utilized to remove legacy window application project from the PrimeLedger to focus on ASP.NET Core Web Application and React Entirely. Successfully moved Debtor, Creditor and GLAccounts related DTOs to `Application/DTOs` and changed all referenced files that belong this three entity.
 - **Implemented on the current branch (2026-12-20; unreleased):** Product API CRUD, filtered/paged listing, GL-account assignment and UOM catalog endpoints, plus an EF Core migration for the `Products` table. The repository has no release tag for this work.
 - **Implemented on the current branch (2026-12-20; unreleased):** Added an optional product category code and an additive migration for the `category_code` column.
 - **Implemented (2026-12-19):** Docker Compose development stack with API, React/Nginx frontend, Azure SQL Database container, and a one-shot database provisioner/migrator.
