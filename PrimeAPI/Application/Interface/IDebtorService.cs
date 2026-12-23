@@ -1,4 +1,4 @@
-using PrimeLedger.Shared.DTO.Debtor;
+using PrimeAPI.Application.DTOs.Debtor;
 
 namespace PrimeAPI.Application.Interface
 {

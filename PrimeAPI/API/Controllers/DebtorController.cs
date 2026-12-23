@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using PrimeAPI.Application.Interface;
 using PrimeAPI.Application.Helpers;
-using PrimeLedger.Shared.DTO.Debtor;
+using PrimeAPI.Application.DTOs.Debtor;
 
 namespace PrimeAPI.Controllers
 {

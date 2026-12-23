@@ -1,6 +1,6 @@
 using PrimeLedger.Shared.Enums;
 
-namespace PrimeLedger.Shared.DTO.Debtor
+namespace PrimeAPI.Application.DTOs.Debtor
 {
     public class DebtorCreateDTO
     {

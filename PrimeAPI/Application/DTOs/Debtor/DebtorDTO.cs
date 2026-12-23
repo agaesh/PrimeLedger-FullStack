@@ -1,4 +1,4 @@
-namespace PrimeLedger.Shared.DTO.Debtor
+namespace PrimeAPI.Application.DTOs.Debtor
 {
     public class DebtorDTO : DebtorCreateDTO
     {

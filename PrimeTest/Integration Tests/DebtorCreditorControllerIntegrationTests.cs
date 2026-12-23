@@ -3,7 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PrimeAPI.Application.DTOs.Creditor;
-using PrimeLedger.Shared.DTO.Debtor;
+using PrimeAPI.Application.DTOs.Debtor;
 using PrimeLedger.Shared.Enums;
 using Xunit;
 
