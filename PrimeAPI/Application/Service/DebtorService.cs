@@ -1,6 +1,6 @@
 using PrimeAPI.Application.Interface;
 using PrimeAPI.Domain;
-using PrimeLedger.Shared.DTO.Debtor;
+using PrimeAPI.Application.DTOs.Debtor;
 using PrimeLedger.Shared.Enums;
 
 namespace PrimeAPI.Application.Service

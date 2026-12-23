@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using PrimeAPI.Application.Interface;
-using PrimeLedger.Shared.DTO.GLAccounts;
+using PrimeAPI.Application.DTOs.GLAccounts;
 using PrimeLedger.Shared.Enums;
 using PrimeAPI.Application.Helpers;
 

@@ -4,7 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Xunit;
 using PrimeAPI.Application.Helpers;
-using PrimeLedger.Shared.DTO.GLAccounts;
+using PrimeAPI.Application.DTOs.GLAccounts;
 using PrimeLedger.Shared.Enums;
 
 public class GLAccountControllerIntegrationTests

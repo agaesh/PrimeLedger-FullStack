@@ -2,7 +2,7 @@ using Moq;
 using PrimeAPI.Application.Interface;
 using PrimeAPI.Application.Service;
 using PrimeAPI.Domain;
-using PrimeLedger.Shared.DTO.BillDetails;
+using PrimeAPI.Application.DTOs.BillDetails;
 using PrimeLedger.Shared.Enums;
 
 namespace PrimeTest.UnitTests

@@ -1,6 +1,6 @@
 using PrimeAPI.Application.Interface;
 using PrimeAPI.Domain;
-using PrimeLedger.Shared.DTO.Creditor;
+using PrimeAPI.Application.DTOs.Creditor;
 using PrimeLedger.Shared.Enums;
 
 namespace PrimeAPI.Application.Service

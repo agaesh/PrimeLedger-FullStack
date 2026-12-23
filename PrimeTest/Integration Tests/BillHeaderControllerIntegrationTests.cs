@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using PrimeAPI.Application.Helpers;
 using PrimeAPI.Domain;
 using PrimeAPI.Infrasfructure;
-using PrimeLedger.Shared.DTO.BillHeaders;
+using PrimeAPI.Application.DTOs.BillHeaders;
 using PrimeLedger.Shared.Enums;
 
 public class BillHeaderControllerIntegrationTests : IClassFixture<CustomWebApplicationFactory>
