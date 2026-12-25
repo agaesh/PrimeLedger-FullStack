@@ -5,7 +5,7 @@ Notable project changes are recorded here. Entries are based on the available Gi
 ## [Unreleased]
 
 ### Added
-
+- * **Implemented (2026-12-26; unreleased):** Added product GL account foreign key constraints via EF Core migrations (with unique indexes on each constraint) and configured a GitHub Actions CI workflow to build and validate the stack with Docker Compose on pull requests and merges to `main`.
 - **Implemented (2026-12-24; unreleased):** Product API CRUD, filtered/paged listing, GL-account assignment and UOM catalog endpoints, plus an EF Core migration for the `Products` table. The repository has no release tag for this work.
 - **Implemented (2026-12-24; unreleased):** Added an optional product category code and an additive migration for the `category_code` column.
 - **Implemented (2026-12-24; unreleased):** Added database foreign-key constraints from product Sales and Purchase GL IDs to `GlAccounts`; all four product GL IDs are now constrained, and the `ProductCode` unique index is covered by model tests.
