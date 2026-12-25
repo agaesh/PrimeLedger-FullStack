@@ -128,6 +128,10 @@ namespace PrimeAPI.Infrastructure.Configurations
                 .HasColumnName("updated_at")
                 .HasColumnType("datetime2");
             builder.HasIndex(product => product.ProductCode).IsUnique();
+            builder.HasIndex(product => product.ProductCode).IsUnique();
+            builder.HasIndex(product => product.PurchaseGLId).IsUnique();
+            builder.HasIndex(product => product.inventoryGLId).IsUnique();
+            builder.HasIndex(product => product.COGSGLId).IsUnique();
         }
     }
 }
