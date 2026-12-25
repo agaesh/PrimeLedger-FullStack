@@ -88,10 +88,18 @@ namespace PrimeAPI.Infrastructure.Configurations
                 .HasColumnName("sales_gl_id")
                 .HasColumnType("int")
                 .IsRequired(false);
+            builder.HasOne<GlAccount>()
+                .WithMany()
+                .HasForeignKey(product => product.SalesGLId)
+                .OnDelete(DeleteBehavior.Restrict);
             builder.Property(product => product.PurchaseGLId)
                 .HasColumnName("purchase_gl_id")
                 .HasColumnType("int")
                 .IsRequired(false);
+            builder.HasOne<GlAccount>()
+                .WithMany()
+                .HasForeignKey(product => product.PurchaseGLId)
+                .OnDelete(DeleteBehavior.Restrict);
             builder.Property(product => product.inventoryGLId)
                 .HasColumnName("inventory_gl_id")
                 .HasColumnType("int")
@@ -120,6 +128,10 @@ namespace PrimeAPI.Infrastructure.Configurations
                 .HasColumnName("updated_at")
                 .HasColumnType("datetime2");
             builder.HasIndex(product => product.ProductCode).IsUnique();
+            builder.HasIndex(product => product.ProductCode).IsUnique();
+            builder.HasIndex(product => product.PurchaseGLId).IsUnique();
+            builder.HasIndex(product => product.inventoryGLId).IsUnique();
+            builder.HasIndex(product => product.COGSGLId).IsUnique();
         }
     }
 }

@@ -12,7 +12,7 @@ Journal-entry lines reference a GL account. The bill-detail service checks that 
 
 ### Product accounting fields
 
-The current branch contains a `Product` model with optional `sales_gl_id`, `purchase_gl_id`, `inventory_gl_id`, and `cogs_gl_id`, plus selling and cost prices. The database has restrictive GL foreign keys only for `inventory_gl_id` and `cogs_gl_id`; the sales and purchase identifiers are nullable scalar columns without FK constraints.
+The current branch contains a `Product` model with optional `sales_gl_id`, `purchase_gl_id`, `inventory_gl_id`, and `cogs_gl_id`, plus selling and cost prices. All four nullable GL IDs have restrictive foreign keys to `GlAccounts`, and `product_code` has a unique index. The `AddProductGlAccountForeignKeys` migration adds the Sales and Purchase constraints;
 
 `Product` is intended to replace `ProductMetadata`, but this migration is incomplete: bill details still reference the legacy entity by integer ID, while Product uses a GUID ID. The legacy entity and table remain in the current implementation. Therefore product GL assignments are configuration data, not evidence that invoice lines will post to those accounts.
 

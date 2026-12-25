@@ -9,6 +9,35 @@ namespace PrimeTest.UnitTests
     public class ProductRepositoryTests
     {
         [Fact]
+        public void ProductGlAccountIdsReferenceGlAccounts()
+        {
+            var options = new DbContextOptionsBuilder<AppDbContext>()
+                .UseInMemoryDatabase(Guid.NewGuid().ToString())
+                .Options;
+
+            using var context = new AppDbContext(options);
+            var productEntity = context.Model.FindEntityType(typeof(Product));
+
+            Assert.NotNull(productEntity);
+            var foreignKeyProperties = productEntity!.GetForeignKeys()
+                .Where(foreignKey => foreignKey.PrincipalEntityType.ClrType == typeof(GlAccount))
+                .SelectMany(foreignKey => foreignKey.Properties)
+                .Select(property => property.Name)
+                .ToHashSet();
+
+            Assert.Equal(4, foreignKeyProperties.Count);
+            Assert.Contains(nameof(Product.SalesGLId), foreignKeyProperties);
+            Assert.Contains(nameof(Product.PurchaseGLId), foreignKeyProperties);
+            Assert.Contains(nameof(Product.inventoryGLId), foreignKeyProperties);
+            Assert.Contains(nameof(Product.COGSGLId), foreignKeyProperties);
+            Assert.Contains(
+                productEntity.GetIndexes(),
+                index => index.Properties.Count == 1
+                    && index.Properties[0].Name == nameof(Product.ProductCode)
+                    && index.IsUnique);
+        }
+
+        [Fact]
         public async Task GetProductsAndCountAsyncApplyTheSameFilters()
         {
             var options = new DbContextOptionsBuilder<AppDbContext>()

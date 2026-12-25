@@ -1101,12 +1101,22 @@ namespace PrimeAPI.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("COGSGLId");
+                    b.HasIndex("COGSGLId")
+                        .IsUnique()
+                        .HasFilter("[cogs_gl_id] IS NOT NULL");
 
                     b.HasIndex("ProductCode")
                         .IsUnique();
 
-                    b.HasIndex("inventoryGLId");
+                    b.HasIndex("PurchaseGLId")
+                        .IsUnique()
+                        .HasFilter("[purchase_gl_id] IS NOT NULL");
+
+                    b.HasIndex("SalesGLId");
+
+                    b.HasIndex("inventoryGLId")
+                        .IsUnique()
+                        .HasFilter("[inventory_gl_id] IS NOT NULL");
 
                     b.ToTable("Products", (string)null);
                 });
@@ -1525,6 +1535,16 @@ namespace PrimeAPI.Migrations
                     b.HasOne("PrimeAPI.Domain.GlAccount", null)
                         .WithMany()
                         .HasForeignKey("COGSGLId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("PrimeAPI.Domain.GlAccount", null)
+                        .WithMany()
+                        .HasForeignKey("PurchaseGLId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("PrimeAPI.Domain.GlAccount", null)
+                        .WithMany()
+                        .HasForeignKey("SalesGLId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("PrimeAPI.Domain.GlAccount", null)
