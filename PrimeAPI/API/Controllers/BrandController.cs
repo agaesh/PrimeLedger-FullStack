@@ -112,5 +112,27 @@ namespace PrimeAPI.API.Controllers
                 ));
             }
         }
+
+        [HttpGet("autocomplete")]
+        public async Task<IActionResult> GetBrandAutoComplete(
+            [FromQuery] string? searchTerm = "",
+            [FromQuery] int pageNumber = 1,
+            [FromQuery] int pageSize = 10)
+        {
+            try
+            {
+                var result = await _service.GetProductMetadataAutoComplete(
+                    searchTerm ?? "", Codetype.BRAND, pageNumber, pageSize);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError,
+                    ApiResponse<string>.FailureResponse(
+                        $"An error occurred while fetching autocomplete data: {ex.Message}"
+                    )
+                );
+            }
+        }
     }
 }
