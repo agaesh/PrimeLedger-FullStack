@@ -2,6 +2,7 @@
 using PrimeAPI.Domain;
 using PrimeLedger.Shared.DTO.Products;
 using PrimeLedger.Shared.Enums;
+using PrimeAPI.Application.DTOs.ProductMetadata;
 
 namespace PrimeAPI.Application.Interface
 {
@@ -17,5 +18,7 @@ namespace PrimeAPI.Application.Interface
         Task<UpdateProductMetadataDTO> UpdateAsync(int id, UpdateProductMetadataDTO dto);
 
         Task DeleteAsync(int id);
+
+        Task<List<MetadataLookUpDto>> GetProductMetadataAutoComplete(string searchTerm, Codetype type, int pageNumber, int pageSize);
     }
 }

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using PrimeAPI.Infrasfructure;
 using PrimeAPI.Application.Interface;
 using PrimeLedger.Shared.Enums;
+using PrimeAPI.Application.DTOs.ProductMetadata;
 
 namespace PrimeAPI.Repositories
 {
@@ -76,6 +77,25 @@ namespace PrimeAPI.Repositories
             return await _context.ProductMetadata
                 .Where(x => x.Id == id)
                 .AnyAsync(x => x.Children.Any());
+        }
+
+        public async Task<List<ProductMetadata>> GetProductMetadataAutoComplete(
+        string searchTerm, Codetype type, int pageNumber, int pageSize)
+        {
+        return await _context.ProductMetadata
+            .AsNoTracking()
+            .Where(x => x.type == type && (x.Code.Contains(searchTerm) 
+                || x.Description.Contains(searchTerm)))
+            .OrderByDescending(x => x.Code)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .Select(x => new ProductMetadata
+            {
+                Id = x.Id,
+                Code = x.Code,
+                Description = x.Description ?? ""
+            })
+            .ToListAsync();
         }
     }
 }

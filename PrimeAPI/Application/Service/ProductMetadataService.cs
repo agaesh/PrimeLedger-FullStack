@@ -4,6 +4,7 @@ using PrimeLedger.Shared.DTO.Products;
 using PrimeLedger.Shared.Enums;
 using PrimeAPI.Application.Interface;
 using PrimeAPI.Domain;
+using PrimeAPI.Application.DTOs.ProductMetadata;
 namespace PrimeAPI.Application.Service
 {
     public class ProductMetadataService : IProductMetadataService
@@ -87,6 +88,22 @@ namespace PrimeAPI.Application.Service
             }
 
             await _repository.DeleteAsync(id);
+        }
+
+        public async Task<List<MetadataLookUpDto>> GetProductMetadataAutoComplete(string searchTerm, Codetype type, int pageNumber, int pageSize)
+        {
+            try{
+                var result = await _repository.GetProductMetadataAutoComplete(searchTerm, type, pageNumber, pageSize);
+                return result.Select(x => new MetadataLookUpDto
+                {
+                    Id = x.Id,
+                    Code = x.Code,
+                    Description = x.Description
+                }).ToList();
+                
+            }catch(Exception ex){
+                throw new Exception($"Error fetching autocomplete data: {ex.Message}", ex);
+            }
         }
     }
 }

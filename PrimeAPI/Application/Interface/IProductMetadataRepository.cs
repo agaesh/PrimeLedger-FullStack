@@ -16,5 +16,8 @@ namespace PrimeAPI.Application.Interface
         Task<bool> DeleteAsync(int id);
 
         Task<bool> ExistChildren(int id);
+
+        Task<List<ProductMetadata>> GetProductMetadataAutoComplete(
+        string searchTerm, Codetype type, int pageNumber, int pageSize);
     }
 }

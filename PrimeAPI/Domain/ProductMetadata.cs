@@ -8,7 +8,7 @@ namespace PrimeAPI.Domain
 
     public class ProductMetadata
     {
-        public int Id { get; private set; }
+        public int Id { get; set; }
 
         [Required]
         public string Code { get; set; }
