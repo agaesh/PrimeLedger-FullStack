@@ -5,6 +5,7 @@ Notable project changes are recorded here. Entries are based on the available Gi
 ## [Unreleased]
 
 ### Added
+- **Implemented (2026-12-30; unreleased):** Developed a dedicated `UOMController` with complete CRUD REST API endpoints, integrated with `IProductMetadataService`, and implemented HTTP-based integration testing using xUnit, `WebApplicationFactory`, and `HttpClient` to validate endpoint functionality, CRUD operations, and HTTP response handling.
 - * **Implemented (2026-12-26; unreleased):** Added product GL account foreign key constraints via EF Core migrations (with unique indexes on each constraint) and configured a GitHub Actions CI workflow to build and validate the stack with Docker Compose on pull requests and merges to `main`.
 - **Implemented (2026-12-24; unreleased):** Product API CRUD, filtered/paged listing, GL-account assignment and UOM catalog endpoints, plus an EF Core migration for the `Products` table. The repository has no release tag for this work.
 - **Implemented (2026-12-24; unreleased):** Added an optional product category code and an additive migration for the `category_code` column.
