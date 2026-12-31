@@ -471,6 +471,9 @@
                       .HasForeignKey(e => e.JournalEntryId)
                       .OnDelete(DeleteBehavior.Cascade);
             });
+
+            modelBuilder.ApplyConfiguration(new ProductUOMConfiguration());
+        
         }
     }
 }
