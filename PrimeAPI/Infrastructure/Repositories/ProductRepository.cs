@@ -98,7 +98,7 @@ namespace PrimeAPI.Infrastructure.Repositories
             return product;
         }
 
-        public Task<Product?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
+        public Task<Product?> GetByIdAsync(int id, CancellationToken cancellationToken)
         {
             return _context.Products
                 .AsNoTracking()
@@ -111,7 +111,7 @@ namespace PrimeAPI.Infrastructure.Repositories
             await _context.SaveChangesAsync(cancellationToken);
         }
 
-        public async Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken)
+        public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken)
         {
             var product = await _context.Products
                 .FirstOrDefaultAsync(product => product.Id == id, cancellationToken);

@@ -78,7 +78,7 @@ namespace PrimeAPI.API.Controllers
 
         [HttpGet("{id}")]
         public async Task<ActionResult<ProductResponse>> GetProductById(
-            Guid id,
+            int id,
             CancellationToken cancellationToken)
         {
             var product = await _productService.GetProductByIdAsync(id, cancellationToken);
@@ -91,9 +91,9 @@ namespace PrimeAPI.API.Controllers
             return Ok(product);
         }
 
-        [HttpPut("{id:guid}")]
+        [HttpPut("{id:int}")]
         public async Task<ActionResult<ProductResponse>> UpdateProduct(
-            Guid id,
+            int id,
             [FromBody] UpdateProductDto updateProductDto,
             CancellationToken cancellationToken)
         {
@@ -101,16 +101,16 @@ namespace PrimeAPI.API.Controllers
             return product is null ? NotFound() : Ok(product);
         }
 
-        [HttpDelete("{id:guid}")]
-        public async Task<IActionResult> DeleteProduct(Guid id, CancellationToken cancellationToken)
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> DeleteProduct(int id, CancellationToken cancellationToken)
         {
             var deleted = await _productService.DeleteProductAsync(id, cancellationToken);
             return deleted ? NoContent() : NotFound();
         }
 
-        [HttpPut("{id:guid}/gl-accounts")]
+        [HttpPut("{id:int}/gl-accounts")]
         public async Task<IActionResult> UpdateProductGlAccounts(
-            Guid id,
+            int id,
             [FromBody] UpdateProductGlAccountsDto updateGlAccountsDto,
             CancellationToken cancellationToken)
         {

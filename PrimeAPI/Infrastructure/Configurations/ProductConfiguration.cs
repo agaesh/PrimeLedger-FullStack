@@ -12,9 +12,9 @@ namespace PrimeAPI.Infrastructure.Configurations
             builder.HasKey(product => product.Id);
 
             builder.Property(product => product.Id)
-                .HasColumnName("id")
-                .HasColumnType("uniqueidentifier")
-                .HasDefaultValueSql("NEWID()");
+            .HasColumnName("id")
+            .UseIdentityColumn();
+
             builder.Property(product => product.ProductCode)
                 .HasColumnName("product_code")
                 .HasColumnType("nvarchar(50)")

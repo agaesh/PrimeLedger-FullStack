@@ -78,14 +78,14 @@ namespace PrimeAPI.Application.Service
             return ToResponse(createdProduct);
         }
 
-        public async Task<ProductResponse?> GetProductByIdAsync(Guid id, CancellationToken cancellationToken)
+        public async Task<ProductResponse?> GetProductByIdAsync(int id, CancellationToken cancellationToken)
         {
             var product = await _repository.GetByIdAsync(id, cancellationToken);
             return product is null ? null : ToResponse(product);
         }
 
         public async Task<ProductResponse?> UpdateProductAsync(
-            Guid id,
+            int id,
             UpdateProductDto updateProductDto,
             CancellationToken cancellationToken)
         {
@@ -119,13 +119,13 @@ namespace PrimeAPI.Application.Service
             return ToResponse(product);
         }
 
-        public Task<bool> DeleteProductAsync(Guid id, CancellationToken cancellationToken)
+        public Task<bool> DeleteProductAsync(int id, CancellationToken cancellationToken)
         {
             return _repository.DeleteAsync(id, cancellationToken);
         }
 
         public async Task<bool> UpdateProductGlAccountsAsync(
-            Guid id,
+            int id,
             UpdateProductGlAccountsDto updateGlAccountsDto,
             CancellationToken cancellationToken)
         {
