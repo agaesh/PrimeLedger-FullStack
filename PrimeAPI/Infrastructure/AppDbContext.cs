@@ -18,7 +18,6 @@
         public DbSet<Debtor> Debtors { get; set; }
         public DbSet<Creditor> Creditors { get; set; }
         public DbSet<BillDetail> BillDetails { get; set; }
-        public DbSet<Uom> Uoms { get; set; }
         public DbSet<ProductUom> ProductUoms { get; set; }
         public DbSet<BillHeader> BillHeaders { get; set; }
         public DbSet<POHeader> POHeaders { get; set; }
@@ -199,18 +198,6 @@
                 entity.HasIndex(e => e.CreditorCode).IsUnique();
                 entity.HasOne(e => e.APControlAccount).WithMany()
                     .HasForeignKey(e => e.APControlAccountId).OnDelete(DeleteBehavior.Restrict);
-            });
-
-            modelBuilder.Entity<Uom>(entity =>
-            {
-                entity.ToTable("uoms");
-                entity.HasKey(e => e.Id);
-                entity.Property(e => e.Code).HasColumnName("code").HasMaxLength(50).IsRequired();
-                entity.Property(e => e.Name).HasColumnName("name").HasMaxLength(100).IsRequired();
-                entity.Property(e => e.IsActive).HasColumnName("is_active");
-                entity.Property(e => e.CreatedAt).HasColumnName("created_at");
-                entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
-                entity.HasIndex(e => e.Code).IsUnique();
             });
 
             modelBuilder.Entity<ProductUom>(entity =>

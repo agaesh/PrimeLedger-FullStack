@@ -11,7 +11,7 @@ Column types below are SQL Server types from EF Core mappings or the model snaps
 | Column | SQL Server type | Nullability |
 |---|---|---|
 | `Id` | `int` | NOT NULL, primary key |
-| `Code` | `nvarchar(450)` | NOT NULL |
+| `Code` | `nvarchar(50)` | NOT NULL |
 | `Description` | `nvarchar(100)` | NOT NULL |
 | `type` | `nvarchar(50)` | NOT NULL |
 | `status` | `nvarchar(50)` | NOT NULL |
@@ -20,7 +20,7 @@ Column types below are SQL Server types from EF Core mappings or the model snaps
 | `created_at` | `datetime2` | NOT NULL |
 | `updated_at` | `datetime2` | NULL |
 
-`type` and `status` enums are stored as strings. `ProductMetadata` is the legacy taxonomy/master-data entity. Product is intended to replace it, but bill details still use this entity as their product reference; no removal migration exists yet.
+`type` and `status` enums are stored as strings. UOM catalog records use `type = 'UOM'`; this is the single source of unit metadata. Product is intended to replace `ProductMetadata`, but dependent relationships remain in transition.
 
 ### `GlAccounts`
 
@@ -147,17 +147,6 @@ Account type and normal balance are stored as strings.
 | `created_by` | `nvarchar(100)` | NULL |
 | `updated_by` | `nvarchar(100)` | NULL |
 
-### `uoms`
-
-| Column | SQL Server type | Nullability |
-|---|---|---|
-| `id` | `int` | NOT NULL, primary key |
-| `code` | `nvarchar(50)` | NOT NULL |
-| `name` | `nvarchar(100)` | NOT NULL |
-| `is_active` | `bit` | NOT NULL |
-| `created_at` | `datetime2` | NOT NULL |
-| `updated_at` | `datetime2` | NULL |
-
 ### `product_uoms`
 
 | Column | SQL Server type | Nullability |
@@ -165,7 +154,8 @@ Account type and normal balance are stored as strings.
 | `id` | `int` | NOT NULL, primary key |
 | `product_id` | `int` | NOT NULL |
 | `uom_id` | `int` | NOT NULL |
-| `conversion_factor` | `decimal(18,6)` | NOT NULL |
+| `base_uom_id` | `int` | NOT NULL |
+| `conversion_factor` | `decimal(18,4)` | NOT NULL |
 | `is_active` | `bit` | NOT NULL |
 | `created_at` | `datetime2` | NOT NULL |
 | `updated_at` | `datetime2` | NULL |
@@ -245,7 +235,7 @@ Account type and normal balance are stored as strings.
 
 | Column | SQL Server type | Nullability |
 |---|---|---|
-| `id` | `uniqueidentifier` | NOT NULL, primary key; default `NEWID()` |
+| `id` | `int` | NOT NULL, identity primary key |
 | `product_code` | `nvarchar(50)` | NOT NULL |
 | `description` | `nvarchar(255)` | NOT NULL |
 | `group_code` | `nvarchar(50)` | NULL |
@@ -315,8 +305,8 @@ Account type and normal balance are stored as strings.
 - `GlAccounts.parent_acc_id` references `GlAccounts.Id` (self-referencing parent/child accounts); deletion is restricted.
 - `TaxTreatment.purchase_gl_id` and `sales_gl_id` each reference `GlAccounts.Id`; deletion is restricted.
 - `debtors.ar_control_account_id` and `creditors.ap_control_account_id` reference `GlAccounts.Id`; deletion is restricted.
-- `product_uoms.product_id` references `ProductMetadata.Id`, and `product_uoms.uom_id` references `uoms.id`; both deletes are restricted.
-- `bill_details.product_id` references `ProductMetadata.Id`; `product_uom_id` references `product_uoms.id`; `uom_id` references `uoms.id`; optional `tax_id` references `TaxTreatment.Id`; optional `account_id` references `GlAccounts.Id`. These deletes are restricted.
+- `product_uoms.product_id` references `Products.id`; `uom_id` and `base_uom_id` reference `ProductMetadata.Id` UOM records. Deletes are restricted.
+- `bill_details.product_id` references `Products.id`; `product_uom_id` references `product_uoms.id`; `uom_id` references `ProductMetadata.Id` UOM records; optional `tax_id` references `TaxTreatment.Id`; optional `account_id` references `GlAccounts.Id`. These deletes are restricted.
 - `bill_details(doc_id, document_type)` references the alternate key `bill_header(id, document_type)`. Source references use `ref_id/ref_type` to reference a header and `ref_detail_id/ref_id/ref_type` to reference a detail with matching document identity.
 - `purchase_order_header(bill_header_id, document_type)` references `bill_header(id, document_type)` as a one-to-one extension. Its document type is constrained to `PO`.
 - `JournalEntryLine.journal_entry_id` references `JournalEntries.id` with cascade delete; `account_id` references `GlAccounts.Id` with restricted delete.
@@ -328,7 +318,7 @@ Account type and normal balance are stored as strings.
 
 ## Indexes, uniqueness, defaults, and checks
 
-- Unique indexes: `ProductMetadata.Code`, `Products.product_code`, `TaxTreatment.code`, `debtors.debtor_code`, `creditors.creditor_code`, and `uoms.code`.
+- Unique indexes: `ProductMetadata.Code`, `Products.product_code`, `TaxTreatment.code`, `debtors.debtor_code`, and `creditors.creditor_code`.
 - `TaxRegime.CodeType` has a filtered unique index for active rows (`is_active = 1`), limiting each code type to one active regime.
 - `product_uoms` has a unique `(product_id, uom_id)` index and a check requiring `conversion_factor > 0`.
 - `bill_header.document_number` has a unique index; `(id, document_type)` is an alternate key.

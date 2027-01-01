@@ -36,6 +36,7 @@ Notable project changes are recorded here. Entries are based on the available Gi
 
 ### Removed
 
+- **Implemented (2027-01-01; unreleased):** Removed the separate `Uom` entity/table; UOM catalog records are stored in `ProductMetadata`.
 - **Implemented (2026-06-28):** Retired the old tax-code setup/history domain and tables in favor of tax treatment and tax regime entities.
 - **Implemented (2026-06-10):** Removed the redundant `name` column from `ProductMetadata`.
 
