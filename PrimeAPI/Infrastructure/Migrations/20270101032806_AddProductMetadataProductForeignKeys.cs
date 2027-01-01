@@ -14,6 +14,13 @@ namespace PrimeAPI.Infrastructure.Migrations
                 """
                 IF EXISTS (
                     SELECT 1
+                    FROM ProductMetadata
+                    WHERE DATALENGTH(Code) > 100
+                )
+                    THROW 51021, 'Product metadata codes must be 50 characters or fewer before adding product classification foreign keys.', 1;
+
+                IF EXISTS (
+                    SELECT 1
                     FROM Products AS product
                     WHERE (product.brand_code IS NOT NULL AND NOT EXISTS (
                                SELECT 1 FROM ProductMetadata AS metadata
@@ -38,6 +45,15 @@ namespace PrimeAPI.Infrastructure.Migrations
             migrationBuilder.DropIndex(
                 name: "IX_ProductMetadata_Code",
                 table: "ProductMetadata");
+
+            migrationBuilder.AlterColumn<string>(
+                name: "Code",
+                table: "ProductMetadata",
+                type: "nvarchar(50)",
+                maxLength: 50,
+                nullable: false,
+                oldClrType: typeof(string),
+                oldType: "nvarchar(450)");
 
             migrationBuilder.AddUniqueConstraint(
                 name: "AK_ProductMetadata_Code",
@@ -135,6 +151,15 @@ namespace PrimeAPI.Infrastructure.Migrations
             migrationBuilder.DropUniqueConstraint(
                 name: "AK_ProductMetadata_Code",
                 table: "ProductMetadata");
+
+            migrationBuilder.AlterColumn<string>(
+                name: "Code",
+                table: "ProductMetadata",
+                type: "nvarchar(450)",
+                nullable: false,
+                oldClrType: typeof(string),
+                oldType: "nvarchar(50)",
+                oldMaxLength: 50);
 
             migrationBuilder.CreateIndex(
                 name: "IX_ProductMetadata_Code",

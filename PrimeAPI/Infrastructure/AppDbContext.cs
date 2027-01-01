@@ -33,6 +33,7 @@
             modelBuilder.Entity<ProductMetadata>(entity =>
             {
                 entity.HasKey(e => e.Id);
+                entity.Property(e => e.Code).HasMaxLength(50);
 
                 // Tell EF Core to store the Enum as a string/text in the DB
                 entity.Property(e => e.Status)

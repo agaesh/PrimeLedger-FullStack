@@ -19,15 +19,31 @@ namespace PrimeAPI.Infrastructure.Migrations
                 name: "FK_product_uoms_uoms_uom_id",
                 table: "product_uoms");
 
-            migrationBuilder.AlterColumn<int>(
-                name: "id",
-                table: "Products",
-                type: "int",
-                nullable: false,
-                oldClrType: typeof(Guid),
-                oldType: "uniqueidentifier",
-                oldDefaultValueSql: "NEWID()")
-                .Annotation("SqlServer:Identity", "1, 1");
+            migrationBuilder.Sql(
+                """
+                ALTER TABLE [Products] ADD [id_new] int IDENTITY(1, 1) NOT NULL;
+                ALTER TABLE [Products] DROP CONSTRAINT [PK_Products];
+
+                DECLARE @idDefaultConstraint sysname;
+                SELECT @idDefaultConstraint = [default_constraints].[name]
+                FROM sys.default_constraints AS [default_constraints]
+                INNER JOIN sys.columns AS [columns]
+                    ON [columns].[object_id] = [default_constraints].[parent_object_id]
+                   AND [columns].[column_id] = [default_constraints].[parent_column_id]
+                WHERE [default_constraints].[parent_object_id] = OBJECT_ID(N'dbo.Products')
+                  AND [columns].[name] = N'id';
+
+                IF @idDefaultConstraint IS NOT NULL
+                BEGIN
+                    DECLARE @dropDefaultConstraintSql nvarchar(max) =
+                        N'ALTER TABLE [dbo].[Products] DROP CONSTRAINT ' + QUOTENAME(@idDefaultConstraint);
+                    EXEC sys.sp_executesql @dropDefaultConstraintSql;
+                END;
+
+                ALTER TABLE [Products] DROP COLUMN [id];
+                EXEC sys.sp_rename N'dbo.Products.id_new', N'id', N'COLUMN';
+                ALTER TABLE [Products] ADD CONSTRAINT [PK_Products] PRIMARY KEY ([id]);
+                """);
 
             migrationBuilder.AlterColumn<bool>(
                 name: "is_active",
@@ -128,15 +144,15 @@ namespace PrimeAPI.Infrastructure.Migrations
                 name: "base_uom_id",
                 table: "product_uoms");
 
-            migrationBuilder.AlterColumn<Guid>(
-                name: "id",
-                table: "Products",
-                type: "uniqueidentifier",
-                nullable: false,
-                defaultValueSql: "NEWID()",
-                oldClrType: typeof(int),
-                oldType: "int")
-                .OldAnnotation("SqlServer:Identity", "1, 1");
+            migrationBuilder.Sql(
+                """
+                ALTER TABLE [Products] ADD [id_guid] uniqueidentifier NOT NULL
+                    CONSTRAINT [DF_Products_id_guid] DEFAULT NEWID();
+                ALTER TABLE [Products] DROP CONSTRAINT [PK_Products];
+                ALTER TABLE [Products] DROP COLUMN [id];
+                EXEC sys.sp_rename N'dbo.Products.id_guid', N'id', N'COLUMN';
+                ALTER TABLE [Products] ADD CONSTRAINT [PK_Products] PRIMARY KEY ([id]);
+                """);
 
             migrationBuilder.AlterColumn<bool>(
                 name: "is_active",
