@@ -5,6 +5,8 @@ Notable project changes are recorded here. Entries are based on the available Gi
 ## [Unreleased]
 
 ### Added
+- **Implemented (2027-01-01; unreleased):** Added the `ProductUom` entity and migration, paginated product-metadata setup endpoints, and UOM API support, with integration and unit test coverage. Fixed `BillDetailServiceTests` to support testing bill details and headers.
+- **Implemented (2027-01-01; unreleased):** Added foreign-key constraints linking product metadata records to products.
 - * **Implemented (2026-12-26; unreleased):** Added product GL account foreign key constraints via EF Core migrations (with unique indexes on each constraint) and configured a GitHub Actions CI workflow to build and validate the stack with Docker Compose on pull requests and merges to `main`.
 - **Implemented (2026-12-24; unreleased):** Product API CRUD, filtered/paged listing, GL-account assignment and UOM catalog endpoints, plus an EF Core migration for the `Products` table. The repository has no release tag for this work.
 - **Implemented (2026-12-24; unreleased):** Added an optional product category code and an additive migration for the `category_code` column.
@@ -20,6 +22,8 @@ Notable project changes are recorded here. Entries are based on the available Gi
 
 ### Changed
 
+- **Implemented (2027-01-01; unreleased):** Changed product IDs from `Guid` to integer keys, updated product references and responses, and aligned bill-detail references with the product and UOM entities.
+- **Implemented (2027-01-01; unreleased):** Replaced the product-metadata service flow with the product entity.
 - **Implemented (2026-12-19):** Journal submission validation was moved into the repository transaction to keep validation and status transition atomic.
 - **Partial (2026-12-03):** The React dashboard was componentized, but its displayed accounting data remains hard-coded sample data.
 - **Implemented (2026-06-28):** Replaced the earlier tax setup/history model with `TaxTreatment` and `TaxRegime`; later changes added a database-enforced single active tax regime per code type.
