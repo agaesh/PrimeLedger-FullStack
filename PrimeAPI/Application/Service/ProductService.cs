@@ -3,18 +3,19 @@ using PrimeAPI.Application.Helpers;
 using PrimeAPI.Application.Models;
 using PrimeAPI.Domain;
 using PrimeLedger.Shared.DTO.Products;
+using PrimeLedger.Shared.Enums;
 
 namespace PrimeAPI.Application.Service
 {
     public class ProductService : IProductService
     {
         private readonly IProductRepository _repository;
-        private readonly IUomRepository _uomRepository;
+        private readonly IProductMetadataRepository _metadataRepository;
 
-        public ProductService(IProductRepository repository, IUomRepository uomRepository)
+        public ProductService(IProductRepository repository, IProductMetadataRepository metadataRepository)
         {
             _repository = repository;
-            _uomRepository = uomRepository;
+            _metadataRepository = metadataRepository;
         }
 
         public async Task<PagedResult<ProductResponse>> GetProductsAsync(
@@ -147,18 +148,40 @@ namespace PrimeAPI.Application.Service
             return true;
         }
 
-        public async Task<List<UomResponse>> GetProductUomsAsync(CancellationToken cancellationToken)
+        public async Task<PagedResult<UomResponse>> GetProductUomsAsync(
+            int pageNumber,
+            int pageSize,
+            CancellationToken cancellationToken)
         {
-            var uoms = await _uomRepository.GetAllAsync(cancellationToken);
-            return uoms
+            if (pageNumber < 1)
+                throw new ArgumentOutOfRangeException(nameof(pageNumber), "Page number must be greater than zero.");
+            if (pageSize < 1)
+                throw new ArgumentOutOfRangeException(nameof(pageSize), "Page size must be greater than zero.");
+            if ((long)(pageNumber - 1) * pageSize > int.MaxValue)
+                throw new ArgumentOutOfRangeException(nameof(pageNumber), "The requested page is too large.");
+
+            var (uoms, totalRecords) = await _metadataRepository.GetByCodeTypePagedAsync(
+                Codetype.UOM,
+                pageNumber,
+                pageSize);
+            var items = uoms
                 .Select(uom => new UomResponse(
                     uom.Id,
                     uom.Code,
-                    uom.Name,
-                    uom.IsActive,
+                    uom.Description,
+                    uom.Status == StatusEnum.ACTIVE && uom.isDeleted != true,
                     ToUtcOffset(uom.CreatedAt),
                     uom.UpdatedAt is { } updatedAt ? ToUtcOffset(updatedAt) : null))
                 .ToList();
+
+            return new PagedResult<UomResponse>
+            {
+                Items = items,
+                TotalRecords = totalRecords,
+                PageNumber = pageNumber,
+                PageSize = pageSize,
+                TotalPages = (int)Math.Ceiling(totalRecords / (double)pageSize)
+            };
         }
 
         private static ProductResponse ToResponse(Product product)

@@ -3,6 +3,7 @@ using PrimeAPI.Application.Helpers;
 using PrimeAPI.Application.Interface;
 using PrimeAPI.Application.Models;
 using PrimeLedger.Shared.DTO.Products;
+using System.ComponentModel.DataAnnotations;
 
 namespace PrimeAPI.API.Controllers
 {
@@ -60,9 +61,12 @@ namespace PrimeAPI.API.Controllers
         }
 
         [HttpGet("uoms")]
-        public async Task<ActionResult<List<UomResponse>>> GetProductUoms(CancellationToken cancellationToken)
+        public async Task<ActionResult<PagedResult<UomResponse>>> GetProductUoms(
+            [FromQuery, Range(1, int.MaxValue)] int pageNumber = 1,
+            [FromQuery, Range(1, int.MaxValue)] int pageSize = 10,
+            CancellationToken cancellationToken = default)
         {
-            var uoms = await _productService.GetProductUomsAsync(cancellationToken);
+            var uoms = await _productService.GetProductUomsAsync(pageNumber, pageSize, cancellationToken);
             return Ok(uoms);
         }
 

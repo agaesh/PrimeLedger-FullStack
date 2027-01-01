@@ -3,8 +3,10 @@ using Microsoft.EntityFrameworkCore;
 using PrimeAPI.Application.Helpers;
 using PrimeAPI.Application.Service;
 using PrimeAPI.Application.Interface;
+using PrimeAPI.Domain;
 using PrimeLedger.Shared.DTO.Products;
 using PrimeLedger.Shared.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace PrimeAPI.API.Controllers
 {
@@ -21,9 +23,11 @@ namespace PrimeAPI.API.Controllers
 
         // GET: PrimeAPI/Category
         [HttpGet]
-        public async Task<IActionResult> GetCategories()
+        public async Task<ActionResult<PagedResult<ProductMetadata>>> GetCategories(
+            [FromQuery, Range(1, int.MaxValue)] int pageNumber = 1,
+            [FromQuery, Range(1, int.MaxValue)] int pageSize = 10)
         {
-            var categories = await _service.GetByType(Codetype.CATEGORY);
+            var categories = await _service.GetByType(Codetype.CATEGORY, pageNumber, pageSize);
             return Ok(categories);
         }
 

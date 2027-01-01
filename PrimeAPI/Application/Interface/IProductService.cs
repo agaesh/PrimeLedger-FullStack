@@ -25,6 +25,9 @@ namespace PrimeAPI.Application.Interface
             int id,
             UpdateProductGlAccountsDto updateGlAccountsDto,
             CancellationToken cancellationToken);
-        Task<List<UomResponse>> GetProductUomsAsync(CancellationToken cancellationToken);
+        Task<PagedResult<UomResponse>> GetProductUomsAsync(
+            int pageNumber,
+            int pageSize,
+            CancellationToken cancellationToken);
     }
 }

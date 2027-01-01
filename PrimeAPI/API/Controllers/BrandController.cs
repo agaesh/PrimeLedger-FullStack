@@ -3,8 +3,10 @@ using Microsoft.EntityFrameworkCore;
 using PrimeAPI.Application.Helpers;
 using PrimeAPI.Application.Service;
 using PrimeAPI.Application.Interface;
+using PrimeAPI.Domain;
 using PrimeLedger.Shared.DTO.Products; // Fixed typo 'f' to 't
 using PrimeLedger.Shared.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace PrimeAPI.API.Controllers
 {
@@ -18,15 +20,18 @@ namespace PrimeAPI.API.Controllers
         {
             _service = service;
         }
-        public async Task<IActionResult> GetBrands()
+        [HttpGet]
+        public async Task<ActionResult<PagedResult<ProductMetadata>>> GetBrands(
+            [FromQuery, Range(1, int.MaxValue)] int pageNumber = 1,
+            [FromQuery, Range(1, int.MaxValue)] int pageSize = 10)
         {
-           var brands = await _service.GetByType(Codetype.BRAND);
-           return Ok(brands);
+            var brands = await _service.GetByType(Codetype.BRAND, pageNumber, pageSize);
+            return Ok(brands);
         }
         [HttpGet("{id}")]
         public async Task<IActionResult> GetBrand(int id)
         {
-            var brand = await _service.GetById(id, Codetype.GROUP);
+            var brand = await _service.GetById(id, Codetype.BRAND);
             if (brand == null)
             {
                 return NotFound(new { message = $"Product group with ID {id} was not found." });
@@ -35,10 +40,17 @@ namespace PrimeAPI.API.Controllers
         }
 
         [HttpGet("{BrandId}/categories")]
-        public async Task<IActionResult> GetCategoryByBrand(int BrandId) {
-            var category = await _service.GetSubByParentCode(Codetype.CATEGORY, BrandId);
+        public async Task<ActionResult<PagedResult<ProductMetadata>>> GetCategoryByBrand(
+            int BrandId,
+            [FromQuery, Range(1, int.MaxValue)] int pageNumber = 1,
+            [FromQuery, Range(1, int.MaxValue)] int pageSize = 10)
+        {
+            var category = await _service.GetSubByParentCode(
+                Codetype.CATEGORY,
+                BrandId,
+                pageNumber,
+                pageSize);
             return Ok(category);
-        
         }
         [HttpPut("{id}")]
         public async Task<IActionResult> PutBrand(int id, [FromBody] UpdateProductMetadataDTO brandDTO)

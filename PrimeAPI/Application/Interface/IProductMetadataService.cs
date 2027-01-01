@@ -7,8 +7,12 @@ namespace PrimeAPI.Application.Interface
 {
     public interface IProductMetadataService
     {
-        Task<List<ProductMetadata>> GetByType(Codetype type);
-        Task<List<ProductMetadata>> GetSubByParentCode(Codetype type, int parentId);
+        Task<PagedResult<ProductMetadata>> GetByType(Codetype type, int pageNumber, int pageSize);
+        Task<PagedResult<ProductMetadata>> GetSubByParentCode(
+            Codetype type,
+            int parentId,
+            int pageNumber,
+            int pageSize);
 
         Task<ProductMetadata?> GetById(int id, Codetype type);
 

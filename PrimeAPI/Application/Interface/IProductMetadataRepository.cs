@@ -8,7 +8,15 @@ namespace PrimeAPI.Application.Interface
     public interface IProductMetadataRepository
     {
         Task<ProductMetadata?> GetByIdAsync(int id);
-        Task<List<ProductMetadata>> GetByCodeTypeAsync(Codetype codeType);
+        Task<(IReadOnlyList<ProductMetadata> Items, int TotalRecords)> GetByCodeTypePagedAsync(
+            Codetype codeType,
+            int pageNumber,
+            int pageSize);
+        Task<(IReadOnlyList<ProductMetadata> Items, int TotalRecords)> GetByParentCodePagedAsync(
+            Codetype codeType,
+            int parentId,
+            int pageNumber,
+            int pageSize);
         Task<ProductMetadata> AddAsync(ProductMetadata entity);
 
         Task UpdateAsync(ProductMetadata entity);
