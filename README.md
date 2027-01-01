@@ -84,7 +84,7 @@ The existing GitHub Actions workflow restores, builds, and tests `PrimeTest` wit
 ## Implemented backend areas
 
 - **Product metadata (legacy):** taxonomy-style group, subgroup, category, and brand data, including parent/child metadata relationships. It remains in the current schema and is still used by bill details and product-UOM mappings.
-- **Products:** product CRUD, optional GL references, category code, and a GUID-keyed table are implemented on this branch. Product is intended to replace ProductMetadata; the migration of existing data and removal of the legacy table/API are not complete.
+- **Products:** product CRUD, optional GL references, category code are implemented. Product is intended to replace ProductMetadata; the migration of existing data and removal of the legacy table/API are not complete.
 - **General ledger setup:** GL account CRUD and parent-account relationships.
 - **Tax setup:** tax treatment and tax regime APIs. Tax treatments store purchase and sales GL account references; regimes enforce a single active record per code type.
 - **Contacts:** debtor and creditor master-data CRUD.

@@ -2,7 +2,7 @@ namespace PrimeLedger.Shared.DTO.Products
 {
     /// <summary>Represents a product returned by the API.</summary>
     public sealed record ProductResponse(
-        Guid Id,
+        int Id,
         string ProductCode,
         string Description,
         string? GroupCode,

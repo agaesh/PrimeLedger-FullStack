@@ -47,7 +47,7 @@ namespace PrimeTest.UnitTests
             await using var context = new AppDbContext(options);
             var matchingProduct = new Product
             {
-                Id = Guid.NewGuid(),
+                Id = 1,
                 ProductCode = "ABC-100",
                 Description = "Blue Widget",
                 GroupCode = "G1",
@@ -60,7 +60,7 @@ namespace PrimeTest.UnitTests
                 matchingProduct,
                 new Product
                 {
-                    Id = Guid.NewGuid(),
+                    Id = 2,
                     ProductCode = "ABC-200",
                     Description = "Blue Widget",
                     GroupCode = "G1",
