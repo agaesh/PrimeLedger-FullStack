@@ -1436,7 +1436,7 @@ namespace PrimeAPI.Migrations
                         .HasForeignKey("AccountId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("PrimeAPI.Domain.ProductMetadata", "Product")
+                    b.HasOne("PrimeAPI.Domain.Product", "Product")
                         .WithMany()
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -1453,7 +1453,7 @@ namespace PrimeAPI.Migrations
                         .HasForeignKey("TaxId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("PrimeAPI.Domain.Uom", "Uom")
+                    b.HasOne("PrimeAPI.Domain.ProductMetadata", "Uom")
                         .WithMany()
                         .HasForeignKey("UomId")
                         .OnDelete(DeleteBehavior.Restrict)

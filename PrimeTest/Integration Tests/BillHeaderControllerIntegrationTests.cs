@@ -166,29 +166,42 @@ public class BillHeaderControllerIntegrationTests : IClassFixture<CustomWebAppli
         var contactId = await SeedCreditorAsync();
         using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var product = new ProductMetadata
+        var baseUom = new ProductMetadata
         {
-            Code = $"BILL-{Guid.NewGuid():N}",
-            Description = "Bill Header Test Product",
-            type = Codetype.CATEGORY,
+            Code = "EA",
+            Description = "Each",
+            type = Codetype.UOM,
             Status = StatusEnum.ACTIVE,
             isDeleted = false,
             CreatedAt = DateTime.UtcNow
         };
-        var uom = new Uom
+        var uom = new ProductMetadata
         {
-            Code = $"UOM-{Guid.NewGuid():N}",
-            Name = "Bill Header Test UOM"
+            Code = "BOX",
+            Description = "Box",
+            type = Codetype.UOM,
+            Status = StatusEnum.ACTIVE,
+            isDeleted = false,
+            CreatedAt = DateTime.UtcNow
         };
-        db.ProductMetadata.Add(product);
-        db.Uoms.Add(uom);
+        var product = new Product
+        {
+            ProductCode = $"BILL-{Guid.NewGuid():N}",
+            Description = "Bill Header Test Product",
+            UOM = baseUom.Code,
+            IsInventory = true,
+            IsActive = true
+        };
+        db.Products.Add(product);
+        db.ProductMetadata.AddRange(baseUom, uom);
         await db.SaveChangesAsync();
 
         var productUom = new ProductUom
         {
             ProductId = product.Id,
             UomId = uom.Id,
-            ConversionFactor = 1m,
+            BaseUomId = baseUom.Id,
+            ConversionFactor = 12m,
             IsActive = true
         };
         db.ProductUoms.Add(productUom);

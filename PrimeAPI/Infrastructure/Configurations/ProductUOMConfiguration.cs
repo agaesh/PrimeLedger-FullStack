@@ -31,7 +31,7 @@ namespace PrimeAPI.Infrastructure.Configurations
                 .HasForeignKey(pu => pu.ProductId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // 2. FK to UOM Setup table (ProductMetadata.id)
+            // 2. FK to UOM metadata
             builder.Property(pu => pu.UomId)
                 .HasColumnName("uom_id")
                 .HasColumnType("int")
@@ -42,7 +42,7 @@ namespace PrimeAPI.Infrastructure.Configurations
                 .HasForeignKey(pu => pu.UomId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // 3. FK to UOM Setup table (ProductMetadata.id)
+            // 3. FK to base UOM metadata
             builder.Property(pu => pu.BaseUomId)
                 .HasColumnName("base_uom_id")
                 .HasColumnType("int")
