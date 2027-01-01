@@ -41,6 +41,30 @@ namespace PrimeAPI.Infrastructure.Configurations
                 .HasColumnName("category_code")
                 .HasColumnType("nvarchar(50)")
                 .HasMaxLength(50);
+            builder.HasOne<ProductMetadata>()
+                .WithMany()
+                .HasForeignKey(product => product.GroupCode)
+                .HasPrincipalKey(metadata => metadata.Code)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("FK_Products_ProductMetadata_group_code");
+            builder.HasOne<ProductMetadata>()
+                .WithMany()
+                .HasForeignKey(product => product.BrandCode)
+                .HasPrincipalKey(metadata => metadata.Code)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("FK_Products_ProductMetadata_brand_code");
+            builder.HasOne<ProductMetadata>()
+                .WithMany()
+                .HasForeignKey(product => product.SubGroupCode)
+                .HasPrincipalKey(metadata => metadata.Code)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("FK_Products_ProductMetadata_sub_group_code");
+            builder.HasOne<ProductMetadata>()
+                .WithMany()
+                .HasForeignKey(product => product.CategoryCode)
+                .HasPrincipalKey(metadata => metadata.Code)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("FK_Products_ProductMetadata_category_code");
             builder.Property(product => product.UOM)
                 .HasColumnName("uom")
                 .HasColumnType("nvarchar(20)")

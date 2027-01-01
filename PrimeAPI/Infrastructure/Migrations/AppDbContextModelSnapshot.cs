@@ -1102,9 +1102,15 @@ namespace PrimeAPI.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("BrandCode");
+
                     b.HasIndex("COGSGLId")
                         .IsUnique()
                         .HasFilter("[cogs_gl_id] IS NOT NULL");
+
+                    b.HasIndex("CategoryCode");
+
+                    b.HasIndex("GroupCode");
 
                     b.HasIndex("ProductCode")
                         .IsUnique();
@@ -1114,6 +1120,8 @@ namespace PrimeAPI.Migrations
                         .HasFilter("[purchase_gl_id] IS NOT NULL");
 
                     b.HasIndex("SalesGLId");
+
+                    b.HasIndex("SubGroupCode");
 
                     b.HasIndex("inventoryGLId")
                         .IsUnique()
@@ -1166,9 +1174,6 @@ namespace PrimeAPI.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("Code")
-                        .IsUnique();
 
                     b.HasIndex("ParentId");
 
@@ -1545,10 +1550,31 @@ namespace PrimeAPI.Migrations
 
             modelBuilder.Entity("PrimeAPI.Domain.Product", b =>
                 {
+                    b.HasOne("PrimeAPI.Domain.ProductMetadata", null)
+                        .WithMany()
+                        .HasForeignKey("BrandCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_Products_ProductMetadata_brand_code");
+
                     b.HasOne("PrimeAPI.Domain.GlAccount", null)
                         .WithMany()
                         .HasForeignKey("COGSGLId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("PrimeAPI.Domain.ProductMetadata", null)
+                        .WithMany()
+                        .HasForeignKey("CategoryCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_Products_ProductMetadata_category_code");
+
+                    b.HasOne("PrimeAPI.Domain.ProductMetadata", null)
+                        .WithMany()
+                        .HasForeignKey("GroupCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_Products_ProductMetadata_group_code");
 
                     b.HasOne("PrimeAPI.Domain.GlAccount", null)
                         .WithMany()
@@ -1559,6 +1585,13 @@ namespace PrimeAPI.Migrations
                         .WithMany()
                         .HasForeignKey("SalesGLId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("PrimeAPI.Domain.ProductMetadata", null)
+                        .WithMany()
+                        .HasForeignKey("SubGroupCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_Products_ProductMetadata_sub_group_code");
 
                     b.HasOne("PrimeAPI.Domain.GlAccount", null)
                         .WithMany()

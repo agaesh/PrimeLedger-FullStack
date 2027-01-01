@@ -48,10 +48,7 @@
                       .HasConversion<string>()
                       .HasMaxLength(50);
 
-                // Tell the database to enforce uniqueness on the Code column
-                modelBuilder.Entity<ProductMetadata>()
-                    .HasIndex(p => p.Code)
-                    .IsUnique();
+                entity.HasAlternateKey(e => e.Code);
             });
 
             modelBuilder.Entity<TaxTreatment>(entity =>

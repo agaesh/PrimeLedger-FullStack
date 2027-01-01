@@ -38,6 +38,39 @@ namespace PrimeTest.UnitTests
         }
 
         [Fact]
+        public void ProductMetadataCodesAreRestrictedForeignKeys()
+        {
+            var options = new DbContextOptionsBuilder<AppDbContext>()
+                .UseInMemoryDatabase(Guid.NewGuid().ToString())
+                .Options;
+
+            using var context = new AppDbContext(options);
+            var productEntity = context.Model.FindEntityType(typeof(Product));
+
+            Assert.NotNull(productEntity);
+            var foreignKeys = productEntity!.GetForeignKeys()
+                .Where(foreignKey => foreignKey.PrincipalEntityType.ClrType == typeof(ProductMetadata))
+                .ToDictionary(foreignKey => foreignKey.Properties.Single().Name);
+
+            var metadataCodeProperties = new[]
+            {
+                nameof(Product.BrandCode),
+                nameof(Product.GroupCode),
+                nameof(Product.CategoryCode),
+                nameof(Product.SubGroupCode)
+            };
+
+            Assert.Equal(metadataCodeProperties.Length, foreignKeys.Count);
+            foreach (var propertyName in metadataCodeProperties)
+            {
+                Assert.Contains(propertyName, foreignKeys.Keys);
+                var foreignKey = foreignKeys[propertyName];
+                Assert.Equal(nameof(ProductMetadata.Code), Assert.Single(foreignKey.PrincipalKey.Properties).Name);
+                Assert.Equal(DeleteBehavior.Restrict, foreignKey.DeleteBehavior);
+            }
+        }
+
+        [Fact]
         public async Task GetProductsAndCountAsyncApplyTheSameFilters()
         {
             var options = new DbContextOptionsBuilder<AppDbContext>()
