@@ -8,7 +8,16 @@ namespace PrimeAPI.Infrastructure.Configurations
     {
         public void Configure(EntityTypeBuilder<Product> builder)
         {
-            builder.ToTable("Products");
+            builder.ToTable("Products", table => table.HasCheckConstraint(
+                "CK_Products_GlAccountIdsDistinct",
+                """
+                ([sales_gl_id] IS NULL OR [purchase_gl_id] IS NULL OR [sales_gl_id] <> [purchase_gl_id])
+                AND ([sales_gl_id] IS NULL OR [inventory_gl_id] IS NULL OR [sales_gl_id] <> [inventory_gl_id])
+                AND ([sales_gl_id] IS NULL OR [cogs_gl_id] IS NULL OR [sales_gl_id] <> [cogs_gl_id])
+                AND ([purchase_gl_id] IS NULL OR [inventory_gl_id] IS NULL OR [purchase_gl_id] <> [inventory_gl_id])
+                AND ([purchase_gl_id] IS NULL OR [cogs_gl_id] IS NULL OR [purchase_gl_id] <> [cogs_gl_id])
+                AND ([inventory_gl_id] IS NULL OR [cogs_gl_id] IS NULL OR [inventory_gl_id] <> [cogs_gl_id])
+                """));
             builder.HasKey(product => product.Id);
 
             builder.Property(product => product.Id)
@@ -153,9 +162,9 @@ namespace PrimeAPI.Infrastructure.Configurations
                 .HasColumnType("datetime2");
             builder.HasIndex(product => product.ProductCode).IsUnique();
             builder.HasIndex(product => product.ProductCode).IsUnique();
-            builder.HasIndex(product => product.PurchaseGLId).IsUnique();
-            builder.HasIndex(product => product.inventoryGLId).IsUnique();
-            builder.HasIndex(product => product.COGSGLId).IsUnique();
+            builder.HasIndex(product => product.PurchaseGLId);
+            builder.HasIndex(product => product.inventoryGLId);
+            builder.HasIndex(product => product.COGSGLId);
         }
     }
 }

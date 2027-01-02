@@ -22,6 +22,7 @@ Notable project changes are recorded here. Entries are based on the available Gi
 
 ### Changed
 
+- **Implemented (2027-01-01; unreleased):** Allow products to share GL accounts while requiring distinct GL account IDs across roles on each individual product.
 - **Implemented (2027-01-01; unreleased):** Changed product IDs from `Guid` to integer keys, updated product references and responses, and aligned bill-detail references with the product and UOM entities.
 - **Implemented (2027-01-01; unreleased):** Replaced the product-metadata service flow with the product entity.
 - **Implemented (2026-12-19):** Journal submission validation was moved into the repository transaction to keep validation and status transition atomic.

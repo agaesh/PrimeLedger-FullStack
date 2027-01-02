@@ -1104,9 +1104,7 @@ namespace PrimeAPI.Migrations
 
                     b.HasIndex("BrandCode");
 
-                    b.HasIndex("COGSGLId")
-                        .IsUnique()
-                        .HasFilter("[cogs_gl_id] IS NOT NULL");
+                    b.HasIndex("COGSGLId");
 
                     b.HasIndex("CategoryCode");
 
@@ -1115,19 +1113,18 @@ namespace PrimeAPI.Migrations
                     b.HasIndex("ProductCode")
                         .IsUnique();
 
-                    b.HasIndex("PurchaseGLId")
-                        .IsUnique()
-                        .HasFilter("[purchase_gl_id] IS NOT NULL");
+                    b.HasIndex("PurchaseGLId");
 
                     b.HasIndex("SalesGLId");
 
                     b.HasIndex("SubGroupCode");
 
-                    b.HasIndex("inventoryGLId")
-                        .IsUnique()
-                        .HasFilter("[inventory_gl_id] IS NOT NULL");
+                    b.HasIndex("inventoryGLId");
 
-                    b.ToTable("Products", (string)null);
+                    b.ToTable("Products", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Products_GlAccountIdsDistinct", "([sales_gl_id] IS NULL OR [purchase_gl_id] IS NULL OR [sales_gl_id] <> [purchase_gl_id])\nAND ([sales_gl_id] IS NULL OR [inventory_gl_id] IS NULL OR [sales_gl_id] <> [inventory_gl_id])\nAND ([sales_gl_id] IS NULL OR [cogs_gl_id] IS NULL OR [sales_gl_id] <> [cogs_gl_id])\nAND ([purchase_gl_id] IS NULL OR [inventory_gl_id] IS NULL OR [purchase_gl_id] <> [inventory_gl_id])\nAND ([purchase_gl_id] IS NULL OR [cogs_gl_id] IS NULL OR [purchase_gl_id] <> [cogs_gl_id])\nAND ([inventory_gl_id] IS NULL OR [cogs_gl_id] IS NULL OR [inventory_gl_id] <> [cogs_gl_id])");
+                        });
                 });
 
             modelBuilder.Entity("PrimeAPI.Domain.ProductMetadata", b =>

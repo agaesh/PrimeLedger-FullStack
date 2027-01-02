@@ -314,11 +314,12 @@ Account type and normal balance are stored as strings.
 - `JournalEntries.reversal_journal_voucher_id` and `reversed_journal_voucher_id` are self-references with restricted delete.
 - `Products.sales_gl_id`, `purchase_gl_id`, `inventory_gl_id`, and `cogs_gl_id` are nullable references to `GlAccounts.Id`; all use restricted delete.
 - `Products.group_code`, `brand_code`, `sub_group_code`, `tax_code`, and `uom` are scalar values without foreign keys to metadata, tax treatment, or UOM tables.
-- **Replacement status:** `Product` is the intended replacement for `ProductMetadata`, but the transition is incomplete. `Products.id` is a GUID, while bill details and `product_uoms` still reference the integer-keyed `ProductMetadata` entity. There is no current FK from `Products` to `ProductMetadata`; the legacy table/API remain until data and dependent relationships are migrated.
+- **Replacement status:** `Product` is intended to replace `ProductMetadata`, but the transition is incomplete. Products, bill details, and product UOM mappings use `Products` for product references; `ProductMetadata` remains the source of classification and UOM codes.
 
 ## Indexes, uniqueness, defaults, and checks
 
 - Unique indexes: `ProductMetadata.Code`, `Products.product_code`, `TaxTreatment.code`, `debtors.debtor_code`, and `creditors.creditor_code`.
+- Product GL account indexes are non-unique so products can share ledger accounts; a check constraint prevents assigning one GL account to multiple roles on the same product.
 - `TaxRegime.CodeType` has a filtered unique index for active rows (`is_active = 1`), limiting each code type to one active regime.
 - `product_uoms` has a unique `(product_id, uom_id)` index and a check requiring `conversion_factor > 0`.
 - `bill_header.document_number` has a unique index; `(id, document_type)` is an alternate key.
@@ -327,10 +328,11 @@ Account type and normal balance are stored as strings.
 - `JournalEntries.entry_number` is unique. Filtered unique indexes protect non-null reversal-link columns. `row_version` is SQL Server rowversion.
 - `JournalEntryLine` has a check requiring non-negative debit and credit values and exactly one positive side per line. Total journal balance is validated in application code, not by a database aggregate constraint.
 - `TaxTreatment` requires different purchase and sales GL account IDs.
+- `Products` requires non-null GL account IDs in its sales, purchase, inventory, and COGS roles to be distinct within each product.
 - `bill_header` checks require a positive exchange rate, positive contact ID, and due date on or after document date.
 - `bill_details` checks require positive quantity and UOM quantity, discount and tax rates between 0 and 100, a complete `(ref_id, ref_type)` pair, no same-type source/target reference, and a source detail only when a source document is present.
 - `purchase_order_header` requires `document_type = 'PO'`.
-- `Products` defaults flags to `false` except `is_active` (`true`), prices to zero, `id` to `NEWID()`, and `created_at` to `SYSUTCDATETIME()`.
+- `Products` defaults flags to `false` except `is_active` (`true`), prices to zero, and `created_at` to `SYSUTCDATETIME()`; `id` is an identity column.
 - `JournalEntries` defaults status to `DRAFT` and created/updated timestamps to `SYSUTCDATETIME()`.
 - Entity property initializers are not necessarily SQL defaults. The list above contains the defaults configured in the EF model or migration.
 
