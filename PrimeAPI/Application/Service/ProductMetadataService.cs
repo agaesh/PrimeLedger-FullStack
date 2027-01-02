@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Server.Kestrel.Transport.NamedPipes;
-using Microsoft.EntityFrameworkCore;
+﻿using PrimeAPI.Application.Helpers;
 using PrimeLedger.Shared.DTO.Products;
 using PrimeLedger.Shared.Enums;
 using PrimeAPI.Application.Interface;
@@ -16,19 +15,34 @@ namespace PrimeAPI.Application.Service
             _repository= repository;
         }
 
-        public async Task<List<ProductMetadata>> GetByType(Codetype type)
+        public async Task<PagedResult<ProductMetadata>> GetByType(
+            Codetype type,
+            int pageNumber,
+            int pageSize)
         {
-          return await _repository.GetByCodeTypeAsync(type);
+            ValidatePagination(pageNumber, pageSize);
+            var (items, totalRecords) = await _repository.GetByCodeTypePagedAsync(type, pageNumber, pageSize);
+            return CreatePage(items, totalRecords, pageNumber, pageSize);
         }
-        public async Task<List<ProductMetadata>> GetSubByParentCode(Codetype type, int parentId)
-        {
 
-            return await _repository.GetByCodeTypeAsync(type)
-                .ContinueWith(task => task.Result.Where(x => x.ParentId == parentId).ToList());
+        public async Task<PagedResult<ProductMetadata>> GetSubByParentCode(
+            Codetype type,
+            int parentId,
+            int pageNumber,
+            int pageSize)
+        {
+            ValidatePagination(pageNumber, pageSize);
+            var (items, totalRecords) = await _repository.GetByParentCodePagedAsync(
+                type,
+                parentId,
+                pageNumber,
+                pageSize);
+            return CreatePage(items, totalRecords, pageNumber, pageSize);
         }
         public async Task<ProductMetadata?> GetById(int id, Codetype type)
         {
-           return await _repository.GetByIdAsync(id);
+            var metadata = await _repository.GetByIdAsync(id);
+            return metadata?.type == type ? metadata : null;
         }
 
         public async Task<ProductMetadataDTO> CreateAsync(CreateProductMetadataDTO entity, Codetype type)
@@ -65,8 +79,9 @@ namespace PrimeAPI.Application.Service
 
         public async Task<UpdateProductMetadataDTO> UpdateAsync(int id, UpdateProductMetadataDTO dto)
         {
-      
-            var existing = await  GetById(id,Codetype.GROUP);
+            var existing = await _repository.GetByIdAsync(id);
+            if (existing == null)
+                throw new KeyNotFoundException($"Product metadata with ID {id} was not found.");
 
             existing.Description = dto.Description;
             existing.Status = dto.Status;
@@ -88,5 +103,29 @@ namespace PrimeAPI.Application.Service
 
             await _repository.DeleteAsync(id);
         }
+
+        private static void ValidatePagination(int pageNumber, int pageSize)
+        {
+            if (pageNumber < 1)
+                throw new ArgumentOutOfRangeException(nameof(pageNumber), "Page number must be greater than zero.");
+            if (pageSize < 1)
+                throw new ArgumentOutOfRangeException(nameof(pageSize), "Page size must be greater than zero.");
+            if ((long)(pageNumber - 1) * pageSize > int.MaxValue)
+                throw new ArgumentOutOfRangeException(nameof(pageNumber), "The requested page is too large.");
+        }
+
+        private static PagedResult<ProductMetadata> CreatePage(
+            IReadOnlyList<ProductMetadata> items,
+            int totalRecords,
+            int pageNumber,
+            int pageSize) =>
+            new()
+            {
+                Items = items,
+                TotalRecords = totalRecords,
+                PageNumber = pageNumber,
+                PageSize = pageSize,
+                TotalPages = (int)Math.Ceiling(totalRecords / (double)pageSize)
+            };
     }
 }

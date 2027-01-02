@@ -78,7 +78,7 @@ builder.Services.AddScoped<IBillDetailRepository, BillDetailRepository>();
 builder.Services.AddScoped<BillDetailService>();
 builder.Services.AddScoped<IBillDetailService>(serviceProvider => serviceProvider.GetRequiredService<BillDetailService>());
 builder.Services.AddScoped<IBillDetailFactory>(serviceProvider => serviceProvider.GetRequiredService<BillDetailService>());
-builder.Services.AddScoped<IUomRepository, UomRepository>();
+builder.Services.AddScoped<IProductUomRepository, ProductUomRepository>();
 builder.Services.AddScoped<IBillHeaderRepository, BillHeaderRepository>();
 builder.Services.AddScoped<IBillHeaderService, BillHeaderService>();
 builder.Services.AddScoped<IPOHeaderRepository, POHeaderRepository>();

@@ -2,8 +2,10 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PrimeAPI.Application.Helpers;
 using PrimeAPI.Application.Interface;
+using PrimeAPI.Domain;
 using PrimeLedger.Shared.DTO.Products;
 using PrimeLedger.Shared.Enums;
+using System.ComponentModel.DataAnnotations;
 namespace PrimeAPI.Controllers
 {
     [Route("PrimeAPI/[controller]")]
@@ -19,9 +21,11 @@ namespace PrimeAPI.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetGroup()
+        public async Task<ActionResult<PagedResult<ProductMetadata>>> GetGroup(
+            [FromQuery, Range(1, int.MaxValue)] int pageNumber = 1,
+            [FromQuery, Range(1, int.MaxValue)] int pageSize = 10)
         {
-            var groups = await _service.GetByType(Codetype.GROUP);
+            var groups = await _service.GetByType(Codetype.GROUP, pageNumber, pageSize);
             return Ok(groups);
         }
 
@@ -37,9 +41,16 @@ namespace PrimeAPI.Controllers
         }
 
         [HttpGet("{groupId}/subgroups")]
-        public async Task<IActionResult> GetSubGroupsByGroup([FromRoute] int groupId)
+        public async Task<ActionResult<PagedResult<ProductMetadata>>> GetSubGroupsByGroup(
+            [FromRoute] int groupId,
+            [FromQuery, Range(1, int.MaxValue)] int pageNumber = 1,
+            [FromQuery, Range(1, int.MaxValue)] int pageSize = 10)
         {
-            var result = await _service.GetSubByParentCode(Codetype.SUBGROUP, groupId);
+            var result = await _service.GetSubByParentCode(
+                Codetype.SUBGROUP,
+                groupId,
+                pageNumber,
+                pageSize);
             return Ok(result);
         }
 

@@ -87,9 +87,9 @@ namespace PrimeAPI.Domain
         [Column("is_deleted")]
         public bool IsDeleted { get; set; }
 
-        public ProductMetadata? Product { get; set; }
+        public Product? Product { get; set; }
         public ProductUom? ProductUom { get; set; }
-        public Uom? Uom { get; set; }
+        public ProductMetadata? Uom { get; set; }
         public TaxTreatment? Tax { get; set; }
         public GlAccount? Account { get; set; }
         public BillHeader? BillHeader { get; set; }

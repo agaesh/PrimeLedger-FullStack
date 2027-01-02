@@ -2,8 +2,10 @@
 using Microsoft.EntityFrameworkCore;
 using PrimeAPI.Application.Helpers;
 using PrimeAPI.Application.Interface;
+using PrimeAPI.Domain;
 using PrimeLedger.Shared.DTO.Products;
 using PrimeLedger.Shared.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace PrimeAPI.API.Controllers
 {
@@ -21,9 +23,11 @@ namespace PrimeAPI.API.Controllers
 
         // GET: PrimeAPI/SubGroup
         [HttpGet]
-        public async Task<IActionResult> GetSubGroups()
+        public async Task<ActionResult<PagedResult<ProductMetadata>>> GetSubGroups(
+            [FromQuery, Range(1, int.MaxValue)] int pageNumber = 1,
+            [FromQuery, Range(1, int.MaxValue)] int pageSize = 10)
         {
-            var subGroups = await _service.GetByType(Codetype.SUBGROUP);
+            var subGroups = await _service.GetByType(Codetype.SUBGROUP, pageNumber, pageSize);
             return Ok(subGroups);
         }
 

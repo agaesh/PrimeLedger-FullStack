@@ -5,7 +5,7 @@ namespace PrimeAPI.Domain
     public class Product
     {
         [Column("id")]
-        public Guid Id { get; set; }
+        public int Id { get; set; }
         [Column("product_code", TypeName = "varchar(50)")]
         public string ProductCode { get; set; } = string.Empty;
         [Column("description", TypeName = "varchar(255)")]

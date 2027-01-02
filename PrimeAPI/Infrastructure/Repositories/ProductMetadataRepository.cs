@@ -23,13 +23,29 @@ namespace PrimeAPI.Repositories
                 .FirstOrDefaultAsync(x => x.Id == id);
         }
 
-        // ✅ Get by Code
-        public async Task<List<ProductMetadata>> GetByCodeTypeAsync(Codetype codeType)
+        public async Task<(IReadOnlyList<ProductMetadata> Items, int TotalRecords)> GetByCodeTypePagedAsync(
+            Codetype codeType,
+            int pageNumber,
+            int pageSize)
         {
-            return await _context.ProductMetadata
+            var query = _context.ProductMetadata
                 .AsNoTracking()
-                .Where(x => x.type == codeType)
-                .ToListAsync();
+                .Where(x => x.type == codeType);
+
+            return await GetPageAsync(query, pageNumber, pageSize);
+        }
+
+        public async Task<(IReadOnlyList<ProductMetadata> Items, int TotalRecords)> GetByParentCodePagedAsync(
+            Codetype codeType,
+            int parentId,
+            int pageNumber,
+            int pageSize)
+        {
+            var query = _context.ProductMetadata
+                .AsNoTracking()
+                .Where(x => x.type == codeType && x.ParentId == parentId);
+
+            return await GetPageAsync(query, pageNumber, pageSize);
         }
 
         // ✅ Add new entity
@@ -76,6 +92,22 @@ namespace PrimeAPI.Repositories
             return await _context.ProductMetadata
                 .Where(x => x.Id == id)
                 .AnyAsync(x => x.Children.Any());
+        }
+
+        private static async Task<(IReadOnlyList<ProductMetadata> Items, int TotalRecords)> GetPageAsync(
+            IQueryable<ProductMetadata> query,
+            int pageNumber,
+            int pageSize)
+        {
+            var totalRecords = await query.CountAsync();
+            var items = await query
+                .OrderBy(x => x.Code)
+                .ThenBy(x => x.Id)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return (items, totalRecords);
         }
     }
 }

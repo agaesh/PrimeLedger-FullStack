@@ -968,11 +968,12 @@ namespace PrimeAPI.Migrations
 
             modelBuilder.Entity("PrimeAPI.Domain.Product", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("id")
-                        .HasDefaultValueSql("NEWID()");
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("BrandCode")
                         .HasMaxLength(50)
@@ -1101,24 +1102,29 @@ namespace PrimeAPI.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("COGSGLId")
-                        .IsUnique()
-                        .HasFilter("[cogs_gl_id] IS NOT NULL");
+                    b.HasIndex("BrandCode");
+
+                    b.HasIndex("COGSGLId");
+
+                    b.HasIndex("CategoryCode");
+
+                    b.HasIndex("GroupCode");
 
                     b.HasIndex("ProductCode")
                         .IsUnique();
 
-                    b.HasIndex("PurchaseGLId")
-                        .IsUnique()
-                        .HasFilter("[purchase_gl_id] IS NOT NULL");
+                    b.HasIndex("PurchaseGLId");
 
                     b.HasIndex("SalesGLId");
 
-                    b.HasIndex("inventoryGLId")
-                        .IsUnique()
-                        .HasFilter("[inventory_gl_id] IS NOT NULL");
+                    b.HasIndex("SubGroupCode");
 
-                    b.ToTable("Products", (string)null);
+                    b.HasIndex("inventoryGLId");
+
+                    b.ToTable("Products", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Products_GlAccountIdsDistinct", "([sales_gl_id] IS NULL OR [purchase_gl_id] IS NULL OR [sales_gl_id] <> [purchase_gl_id])\nAND ([sales_gl_id] IS NULL OR [inventory_gl_id] IS NULL OR [sales_gl_id] <> [inventory_gl_id])\nAND ([sales_gl_id] IS NULL OR [cogs_gl_id] IS NULL OR [sales_gl_id] <> [cogs_gl_id])\nAND ([purchase_gl_id] IS NULL OR [inventory_gl_id] IS NULL OR [purchase_gl_id] <> [inventory_gl_id])\nAND ([purchase_gl_id] IS NULL OR [cogs_gl_id] IS NULL OR [purchase_gl_id] <> [cogs_gl_id])\nAND ([inventory_gl_id] IS NULL OR [cogs_gl_id] IS NULL OR [inventory_gl_id] <> [cogs_gl_id])");
+                        });
                 });
 
             modelBuilder.Entity("PrimeAPI.Domain.ProductMetadata", b =>
@@ -1131,7 +1137,8 @@ namespace PrimeAPI.Migrations
 
                     b.Property<string>("Code")
                         .IsRequired()
-                        .HasColumnType("nvarchar(450)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2")
@@ -1166,9 +1173,6 @@ namespace PrimeAPI.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Code")
-                        .IsUnique();
-
                     b.HasIndex("ParentId");
 
                     b.ToTable("ProductMetadata");
@@ -1183,17 +1187,25 @@ namespace PrimeAPI.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("BaseUomId")
+                        .HasColumnType("int")
+                        .HasColumnName("base_uom_id");
+
                     b.Property<decimal>("ConversionFactor")
-                        .HasPrecision(18, 6)
-                        .HasColumnType("decimal(18,6)")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
                         .HasColumnName("conversion_factor");
 
                     b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
-                        .HasColumnName("created_at");
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
 
                     b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
+                        .HasDefaultValue(true)
                         .HasColumnName("is_active");
 
                     b.Property<int>("ProductId")
@@ -1210,6 +1222,8 @@ namespace PrimeAPI.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("BaseUomId");
+
                     b.HasIndex("UomId");
 
                     b.HasIndex("ProductId", "UomId")
@@ -1218,6 +1232,8 @@ namespace PrimeAPI.Migrations
                     b.ToTable("product_uoms", null, t =>
                         {
                             t.HasCheckConstraint("CK_product_uoms_conversion_factor", "[conversion_factor] > 0");
+
+                            t.HasCheckConstraint("CK_product_uoms_uom_not_equal_base_uom", "[uom_id] <> [base_uom_id]");
                         });
                 });
 
@@ -1328,47 +1344,6 @@ namespace PrimeAPI.Migrations
                         });
                 });
 
-            modelBuilder.Entity("PrimeAPI.Domain.Uom", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("id");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)")
-                        .HasColumnName("code");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2")
-                        .HasColumnName("created_at");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit")
-                        .HasColumnName("is_active");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)")
-                        .HasColumnName("name");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("datetime2")
-                        .HasColumnName("updated_at");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Code")
-                        .IsUnique();
-
-                    b.ToTable("uoms", (string)null);
-                });
-
             modelBuilder.Entity("JournalEntry", b =>
                 {
                     b.HasOne("JournalEntry", "ReversalJournalVoucher")
@@ -1423,7 +1398,7 @@ namespace PrimeAPI.Migrations
                         .HasForeignKey("AccountId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("PrimeAPI.Domain.ProductMetadata", "Product")
+                    b.HasOne("PrimeAPI.Domain.Product", "Product")
                         .WithMany()
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -1440,7 +1415,7 @@ namespace PrimeAPI.Migrations
                         .HasForeignKey("TaxId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("PrimeAPI.Domain.Uom", "Uom")
+                    b.HasOne("PrimeAPI.Domain.ProductMetadata", "Uom")
                         .WithMany()
                         .HasForeignKey("UomId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -1532,10 +1507,31 @@ namespace PrimeAPI.Migrations
 
             modelBuilder.Entity("PrimeAPI.Domain.Product", b =>
                 {
+                    b.HasOne("PrimeAPI.Domain.ProductMetadata", null)
+                        .WithMany()
+                        .HasForeignKey("BrandCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_Products_ProductMetadata_brand_code");
+
                     b.HasOne("PrimeAPI.Domain.GlAccount", null)
                         .WithMany()
                         .HasForeignKey("COGSGLId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("PrimeAPI.Domain.ProductMetadata", null)
+                        .WithMany()
+                        .HasForeignKey("CategoryCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_Products_ProductMetadata_category_code");
+
+                    b.HasOne("PrimeAPI.Domain.ProductMetadata", null)
+                        .WithMany()
+                        .HasForeignKey("GroupCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_Products_ProductMetadata_group_code");
 
                     b.HasOne("PrimeAPI.Domain.GlAccount", null)
                         .WithMany()
@@ -1546,6 +1542,13 @@ namespace PrimeAPI.Migrations
                         .WithMany()
                         .HasForeignKey("SalesGLId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("PrimeAPI.Domain.ProductMetadata", null)
+                        .WithMany()
+                        .HasForeignKey("SubGroupCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_Products_ProductMetadata_sub_group_code");
 
                     b.HasOne("PrimeAPI.Domain.GlAccount", null)
                         .WithMany()
@@ -1565,17 +1568,25 @@ namespace PrimeAPI.Migrations
 
             modelBuilder.Entity("PrimeAPI.Domain.ProductUom", b =>
                 {
-                    b.HasOne("PrimeAPI.Domain.ProductMetadata", "Product")
+                    b.HasOne("PrimeAPI.Domain.ProductMetadata", "BaseUom")
+                        .WithMany()
+                        .HasForeignKey("BaseUomId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("PrimeAPI.Domain.Product", "Product")
                         .WithMany()
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("PrimeAPI.Domain.Uom", "Uom")
+                    b.HasOne("PrimeAPI.Domain.ProductMetadata", "Uom")
                         .WithMany()
                         .HasForeignKey("UomId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("BaseUom");
 
                     b.Navigation("Product");
 

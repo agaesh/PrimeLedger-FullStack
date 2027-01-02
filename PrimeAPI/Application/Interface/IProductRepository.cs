@@ -12,8 +12,8 @@ namespace PrimeAPI.Application.Interface
             CancellationToken cancellationToken);
         Task<int> GetProductsCountAsync(ProductFilters filters, CancellationToken cancellationToken);
         Task<Product> AddAsync(Product product, CancellationToken cancellationToken);
-        Task<Product?> GetByIdAsync(Guid id, CancellationToken cancellationToken);
+        Task<Product?> GetByIdAsync(int id, CancellationToken cancellationToken);
         Task UpdateAsync(Product product, CancellationToken cancellationToken);
-        Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken);
+        Task<bool> DeleteAsync(int id, CancellationToken cancellationToken);
     }
 }

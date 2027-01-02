@@ -15,16 +15,19 @@ namespace PrimeAPI.Application.Interface
         Task<ProductResponse> CreateProductAsync(
             CreateProductDto createProductDto,
             CancellationToken cancellationToken);
-        Task<ProductResponse?> GetProductByIdAsync(Guid id, CancellationToken cancellationToken);
+        Task<ProductResponse?> GetProductByIdAsync(int id, CancellationToken cancellationToken);
         Task<ProductResponse?> UpdateProductAsync(
-            Guid id,
+            int id,
             UpdateProductDto updateProductDto,
             CancellationToken cancellationToken);
-        Task<bool> DeleteProductAsync(Guid id, CancellationToken cancellationToken);
+        Task<bool> DeleteProductAsync(int id, CancellationToken cancellationToken);
         Task<bool> UpdateProductGlAccountsAsync(
-            Guid id,
+            int id,
             UpdateProductGlAccountsDto updateGlAccountsDto,
             CancellationToken cancellationToken);
-        Task<List<UomResponse>> GetProductUomsAsync(CancellationToken cancellationToken);
+        Task<PagedResult<UomResponse>> GetProductUomsAsync(
+            int pageNumber,
+            int pageSize,
+            CancellationToken cancellationToken);
     }
 }

@@ -14,7 +14,10 @@ namespace PrimeAPI.Domain
         [Column("uom_id")]
         public int UomId { get; set; }
 
-        [Column("conversion_factor")]
+        [Column("base_uom_id")]
+        public int BaseUomId { get; set; }
+
+        [Column("conversion_factor", TypeName = "decimal(18,4)")]
         public decimal ConversionFactor { get; set; }
 
         [Column("is_active")]
@@ -26,7 +29,10 @@ namespace PrimeAPI.Domain
         [Column("updated_at")]
         public DateTime? UpdatedAt { get; set; }
 
-        public ProductMetadata? Product { get; set; }
-        public Uom? Uom { get; set; }
+        public Product? Product { get; set; }
+
+        public ProductMetadata? Uom { get; set; }
+
+        public ProductMetadata? BaseUom { get; set; }
     }
 }

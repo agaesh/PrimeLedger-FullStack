@@ -3,6 +3,7 @@ using PrimeAPI.Domain;
 using PrimeAPI.Application.DTOs.BillDetails;
 using PrimeAPI.Application.DTOs.BillHeaders;
 using PrimeLedger.Shared.Enums;
+using System.Threading;
 
 namespace PrimeAPI.Application.Service
 {
@@ -10,25 +11,28 @@ namespace PrimeAPI.Application.Service
     {
         private readonly IBillDetailRepository _repository;
         private readonly IBillHeaderRepository _billHeaderRepository;
-        private readonly IProductMetadataRepository _productRepository;
+        private readonly IProductRepository _productRepository;
+        private readonly IProductMetadataRepository _productMetadataRepository;
+        private readonly IProductUomRepository _productUomRepository;
         private readonly ITaxTreatmentRepository _taxRepository;
         private readonly IGLAccountRepository _accountRepository;
-        private readonly IUomRepository _uomRepository;
 
         public BillDetailService(
             IBillDetailRepository repository,
             IBillHeaderRepository billHeaderRepository,
-            IProductMetadataRepository productRepository,
+            IProductRepository productRepository,
+            IProductMetadataRepository productMetadataRepository,
+            IProductUomRepository productUomRepository,
             ITaxTreatmentRepository taxRepository,
-            IGLAccountRepository accountRepository,
-            IUomRepository uomRepository)
+            IGLAccountRepository accountRepository)
         {
             _repository = repository;
             _billHeaderRepository = billHeaderRepository;
             _productRepository = productRepository;
+            _productMetadataRepository = productMetadataRepository;
+            _productUomRepository = productUomRepository;
             _taxRepository = taxRepository;
             _accountRepository = accountRepository;
-            _uomRepository = uomRepository;
         }
 
         public async Task<BillDetailDto?> GetByIdAsync(int id) =>
@@ -59,10 +63,10 @@ namespace PrimeAPI.Application.Service
         public async Task<BillDetail> BuildForHeaderAsync(CreateBillHeaderDetailDto dto, BillHeader header)
         {
             Validate(1, null, dto.RefType, dto.RefId, dto.RefDetailId, dto.Quantity, dto.Amount, dto.DiscountRate, dto.Description, dto.Remarks);
-            await ValidateReferencesAsync(dto.ProductId, dto.ProductUomId, dto.UomId, dto.TaxId, dto.AccountId);
+            await ValidateReferencesAsync(dto.ProductId, dto.ProductUomId, dto.UomId, dto.TaxId, dto.AccountId, CancellationToken.None);
             await ValidateSourceReferenceAsync(header.DocumentType, dto.RefId, dto.RefType, dto.RefDetailId);
 
-            var productUom = await _uomRepository.GetProductUomAsync(dto.ProductUomId);
+            var productUom = await _productUomRepository.GetByIdAsync(dto.ProductUomId);
             if (productUom == null || !productUom.IsActive)
                 throw new InvalidOperationException("The selected product UOM is missing or inactive.");
 
@@ -102,7 +106,7 @@ namespace PrimeAPI.Application.Service
             Validate(dto.DocId, dto.DocType, dto.RefType, dto.RefId, dto.RefDetailId, dto.Quantity, dto.Amount, dto.DiscountRate, dto.Description, dto.Remarks);
             if (existing.DocId != dto.DocId || existing.DocumentType != dto.DocumentType)
                 throw new InvalidOperationException("A bill detail cannot be moved to another document.");
-            await ValidateReferencesAsync(dto.ProductId, dto.ProductUomId, dto.UomId, dto.TaxId, dto.AccountId);
+            await ValidateReferencesAsync(dto.ProductId, dto.ProductUomId, dto.UomId, dto.TaxId, dto.AccountId, CancellationToken.None);
             var header = await GetAndValidateHeaderAsync(existing.DocId, existing.DocumentType);
             await ValidateSourceReferenceAsync(header.DocumentType, dto.RefId, dto.RefType, dto.RefDetailId);
             var configChanged = existing.ProductId != dto.ProductId ||
@@ -111,7 +115,7 @@ namespace PrimeAPI.Application.Service
 
             if (configChanged)
             {
-                var productUom = await _uomRepository.GetProductUomAsync(dto.ProductUomId);
+                var productUom = await _productUomRepository.GetByIdAsync(dto.ProductUomId);
                 if (productUom == null || !productUom.IsActive)
                     throw new InvalidOperationException("The selected product UOM is missing or inactive.");
                 existing.UomQuantity = RoundQuantity(productUom.ConversionFactor, 6);
@@ -146,19 +150,20 @@ namespace PrimeAPI.Application.Service
 
         public Task SoftDeleteAsync(int id) => _repository.SoftDeleteAsync(id);
 
-        private async Task ValidateReferencesAsync(int productId, int productUomId, int uomId, int? taxId, int? accountId)
+        private async Task ValidateReferencesAsync(int productId, int productUomId, int uomId, int? taxId, int? accountId,CancellationToken cancellationToken)
         {
-            var product = await _productRepository.GetByIdAsync(productId);
-            if (product == null || product.isDeleted == true)
+            var product = await _productRepository.GetByIdAsync(productId, cancellationToken);
+            if (product == null)
                 throw new InvalidOperationException("The selected product does not exist.");
-            if (product.Status != PrimeLedger.Shared.Enums.StatusEnum.ACTIVE)
+            if (!product.IsActive)
                 throw new InvalidOperationException("The selected product is inactive.");
+            var uom = await _productMetadataRepository.GetByIdAsync(uomId);
+            if (uom == null || uom.type != Codetype.UOM || uom.isDeleted == true)
+                throw new InvalidOperationException("The selected UOM does not exist.");
+            if (uom.Status != StatusEnum.ACTIVE)
+                throw new InvalidOperationException("The selected UOM is inactive.");
 
-            var uom = await _uomRepository.GetByIdAsync(uomId);
-            if (uom == null) throw new InvalidOperationException("The selected UOM does not exist.");
-            if (!uom.IsActive) throw new InvalidOperationException("The selected UOM is inactive.");
-
-            var productUom = await _uomRepository.GetProductUomAsync(productUomId);
+            var productUom = await _productUomRepository.GetByIdAsync(productUomId);
             if (productUom == null) throw new InvalidOperationException("The selected product UOM does not exist.");
             if (!productUom.IsActive) throw new InvalidOperationException("The selected product UOM is inactive.");
             if (productUom.ProductId != productId || productUom.UomId != uomId)
